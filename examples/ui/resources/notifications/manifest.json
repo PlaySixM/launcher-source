@@ -1,0 +1,7 @@
+{
+  "id": "notifications",
+  "version": "1.0.0",
+  "title": "Notifications and dialogs",
+  "entry": "index.html",
+  "permissions": ["app.events:notify.push", "app.events:dialog.show", "app.call:dialog.respond", "ui.focus", "app.call:demo.selftest"]
+}

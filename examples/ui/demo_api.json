@@ -1,0 +1,3746 @@
+{
+  "title": "MSix UI demo API (synthetic)",
+  "description": "Requests, events, script functions and script events of the demo's synthetic server (examples/ui/demo_host/synthetic_server.cpp, synthetic_gameplay.cpp). Request params schemas are the ones the server registers; result and event schemas describe the members pages rely on (servers may add members). Money in app methods is whole dollars (int); gameplay script functions use int64 minor units plus a currency, as the A006 services do. Everything is invented; nothing talks to a game. Checked by src/ui/tests/unit_sdk_schema_tests.cpp.",
+  "methods": {
+    "wallet.get": {
+      "permission": "app.call:wallet.get",
+      "params": {
+        "type": "null"
+      },
+      "result": {
+        "type": "object",
+        "required": [
+          "cash",
+          "bank"
+        ],
+        "properties": {
+          "cash": {
+            "type": "integer"
+          },
+          "bank": {
+            "type": "integer"
+          }
+        }
+      },
+      "examples": [
+        {
+          "params": null,
+          "result": {
+            "cash": 2500,
+            "bank": 48000
+          }
+        }
+      ]
+    },
+    "hud.snapshot": {
+      "permission": "app.call:hud.snapshot",
+      "notes": "SixM (C016): health, max_health, armor, max_armor and state come from the vitals service, the same authority as player.vitals; character_id names the character they belong to. Answers loading (an error) until the player has spawned: ask again after sixm.session.changed reports connected.",
+      "errors": [
+        "loading"
+      ],
+      "params": {
+        "type": "null"
+      },
+      "result": {
+        "type": "object",
+        "required": [
+          "health",
+          "armor",
+          "cash",
+          "bank",
+          "job"
+        ],
+        "properties": {
+          "character_id": {
+            "type": "string"
+          },
+          "health": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_health": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "armor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_armor": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "state": {
+            "enum": [
+              "alive",
+              "dead"
+            ]
+          },
+          "cash": {
+            "type": "integer"
+          },
+          "bank": {
+            "type": "integer"
+          },
+          "job": {
+            "type": "string"
+          }
+        }
+      },
+      "examples": [
+        {
+          "params": null,
+          "result": {
+            "health": 72,
+            "armor": 15,
+            "cash": 2500,
+            "bank": 48000,
+            "job": "unemployed"
+          }
+        },
+        {
+          "params": null,
+          "result": {
+            "character_id": "c1",
+            "health": 100,
+            "max_health": 100,
+            "armor": 0,
+            "max_armor": 100,
+            "state": "alive",
+            "cash": 100,
+            "bank": 0,
+            "job": ""
+          }
+        }
+      ]
+    },
+    "sixm.session.get": {
+      "permission": "app.call:sixm.session.get",
+      "notes": "SixM (C016): answered by the game client, not the server: the multiplayer session as the client sees it (same data as sixm.session.changed). Pages use it when they open late. rtt is the smoothed round trip of the session's own connection; packet_loss is not measured.",
+      "params": {
+        "type": "null"
+      },
+      "result": {
+        "type": "object",
+        "required": [
+          "state",
+          "generation",
+          "server",
+          "rtt",
+          "profile"
+        ],
+        "properties": {
+          "state": {
+            "enum": [
+              "connecting",
+              "authenticating",
+              "loading_character",
+              "synchronising_world",
+              "spawning",
+              "connected",
+              "reconnecting",
+              "disconnected",
+              "failed"
+            ]
+          },
+          "generation": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "server": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "message": {
+            "type": "string"
+          },
+          "selection": {
+            "type": "string"
+          },
+          "players": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "capacity": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "rtt": {
+            "type": "object",
+            "required": [
+              "state",
+              "ms"
+            ],
+            "properties": {
+              "state": {
+                "enum": [
+                  "unavailable",
+                  "live",
+                  "stale"
+                ]
+              },
+              "ms": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "last_ms": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "samples": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "lost": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "packet_loss": {
+            "type": "null"
+          },
+          "profile": {
+            "type": "object",
+            "required": [
+              "name",
+              "hud_modules"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "known": {
+                "type": "boolean"
+              },
+              "hud_modules": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "vitals",
+                    "location",
+                    "needs",
+                    "voice",
+                    "vehicle",
+                    "economy",
+                    "cash",
+                    "rank",
+                    "objective",
+                    "race",
+                    "combat",
+                    "menu"
+                  ]
+                }
+              }
+            }
+          },
+          "native": {
+            "type": "object",
+            "properties": {
+              "objective": {
+                "type": "boolean"
+              },
+              "race": {
+                "type": "boolean"
+              },
+              "notifications": {
+                "type": "boolean"
+              },
+              "health": {
+                "type": "boolean"
+              },
+              "gps": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "params": null,
+          "result": {
+            "state": "connected",
+            "generation": 7,
+            "server": "SixM Freeroam Alpha",
+            "message": "",
+            "selection": "3",
+            "players": 2,
+            "capacity": 8,
+            "rtt": {
+              "state": "live",
+              "ms": 41,
+              "last_ms": 39,
+              "samples": 12,
+              "lost": 0
+            },
+            "packet_loss": null,
+            "profile": {
+              "name": "freeroam",
+              "known": true,
+              "hud_modules": [
+                "vitals",
+                "vehicle"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "inventory.list": {
+      "permission": "app.call:inventory.list",
+      "errors": [
+        "invalid_params",
+        "cursor_expired"
+      ],
+      "notes": "Paged (SixM bounded replies): pass the previous next_cursor (\"<16 hex revision>.<offset>\") to continue; next_cursor is null on the last page. weight and capacity are for the whole inventory. cursor_expired: the list changed, start again without a cursor.",
+      "params": {
+        "type": [
+          "null",
+          "object"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 40
+          },
+          "limit": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 50
+          }
+        }
+      },
+      "result": {
+        "type": "object",
+        "required": [
+          "items",
+          "weight",
+          "capacity"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "category",
+                "quantity",
+                "weight",
+                "usable"
+              ]
+            }
+          },
+          "weight": {
+            "type": "number"
+          },
+          "capacity": {
+            "type": "number"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 16
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "examples": [
+        {
+          "params": null,
+          "result": {
+            "items": [
+              {
+                "id": "water",
+                "name": "Bottle of water",
+                "category": "food",
+                "quantity": 4,
+                "weight": 0.5,
+                "usable": true
+              }
+            ],
+            "weight": 2,
+            "capacity": 30,
+            "total": 1,
+            "revision": "8f3a2c1d00e4b7a9",
+            "next_cursor": null
+          }
+        },
+        {
+          "params": {
+            "cursor": "8f3a2c1d00e4b7a9.2",
+            "limit": 3
+          },
+          "result": {
+            "items": [
+              {
+                "id": "scrap",
+                "name": "Scrap metal",
+                "category": "materials",
+                "quantity": 12,
+                "weight": 0.6,
+                "usable": false
+              }
+            ],
+            "weight": 9.2,
+            "capacity": 30,
+            "total": 3,
+            "revision": "8f3a2c1d00e4b7a9",
+            "next_cursor": null
+          }
+        }
+      ]
+    },
+    "inventory.use": {
+      "permission": "app.call:inventory.use",
+      "errors": [
+        "not_found",
+        "not_usable"
+      ],
+      "params": {
+        "type": "object",
+        "required": [
+          "item"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "item": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          }
+        }
+      },
+      "result": {
+        "type": "object",
+        "required": [
+          "effect",
+          "health"
+        ]
+      },
+      "examples": [
+        {
+          "params": {
+            "item": "water"
+          },
+          "result": {
+            "effect": "You feel refreshed.",
+            "health": 77
+          }
+        }
+      ]
+    },
+    "inventory.drop": {
+      "permission": "app.call:inventory.drop",
+      "errors": [
+        "not_found",
+        "not_enough"
+      ],
+      "params": {
+        "type": "object",
+        "required": [
+          "item",
+          "quantity"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "item": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        }
+      },
+      "result": {
+        "type": "object",
+        "required": [
+          "items",
+          "weight",
+          "capacity"
+        ],
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 16
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "notes": "Returns the first page of the inventory after the drop (same shape as inventory.list).",
+      "examples": [
+        {
+          "params": {
+            "item": "scrap",
+            "quantity": 2
+          },
+          "result": {
+            "items": [],
+            "weight": 0,
+            "capacity": 30,
+            "total": 0,
+            "revision": "cbf29ce484222325",
+            "next_cursor": null
+          }
+        }
+      ]
+    },
+    "bank.summary": {
+      "permission": "app.call:bank.summary",
+      "params": {
+        "type": "null"
+      },
+      "notes": "payees is the first page, sorted by name; continue with bank.payees {cursor: payees_next_cursor}.",
+      "result": {
+        "type": "object",
+        "required": [
+          "cash",
+          "bank",
+          "transactions",
+          "payees"
+        ],
+        "properties": {
+          "transactions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "kind",
+                "amount",
+                "detail"
+              ]
+            }
+          },
+          "payees": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name"
+              ]
+            }
+          },
+          "payees_total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "payees_revision": {
+            "type": "string"
+          },
+          "payees_next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "examples": [
+        {
+          "params": null,
+          "result": {
+            "cash": 2500,
+            "bank": 48000,
+            "transactions": [],
+            "payees": [
+              {
+                "id": "p-1041",
+                "name": "Alex Moreno"
+              }
+            ],
+            "payees_total": 1,
+            "payees_revision": "5a1e0c9b77d2f310",
+            "payees_next_cursor": null
+          }
+        }
+      ]
+    },
+    "bank.payees": {
+      "permission": "app.call:bank.payees",
+      "errors": [
+        "invalid_params",
+        "cursor_expired"
+      ],
+      "notes": "Pages of payees sorted by name; continues bank.summary's list.",
+      "params": {
+        "type": [
+          "null",
+          "object"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 40
+          },
+          "limit": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 50
+          }
+        }
+      },
+      "result": {
+        "type": "object",
+        "required": [
+          "payees",
+          "total",
+          "revision",
+          "next_cursor"
+        ],
+        "properties": {
+          "payees": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name"
+              ]
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 16
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "examples": [
+        {
+          "params": {
+            "limit": 1
+          },
+          "result": {
+            "payees": [
+              {
+                "id": "p-1041",
+                "name": "Alex Moreno"
+              }
+            ],
+            "total": 3,
+            "revision": "5a1e0c9b77d2f310",
+            "next_cursor": "5a1e0c9b77d2f310.1"
+          }
+        }
+      ]
+    },
+    "bank.deposit": {
+      "permission": "app.call:bank.deposit",
+      "errors": [
+        "insufficient_funds"
+      ],
+      "params": {
+        "type": "object",
+        "required": [
+          "amount"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000000
+          }
+        }
+      },
+      "result": {
+        "type": "object",
+        "required": [
+          "cash",
+          "bank"
+        ]
+      },
+      "examples": [
+        {
+          "params": {
+            "amount": 100
+          },
+          "result": {
+            "cash": 2400,
+            "bank": 48100
+          }
+        }
+      ]
+    },
+    "bank.withdraw": {
+      "permission": "app.call:bank.withdraw",
+      "errors": [
+        "insufficient_funds",
+        "limit_exceeded"
+      ],
+      "params": {
+        "type": "object",
+        "required": [
+          "amount"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000000
+          }
+        }
+      },
+      "result": {
+        "type": "object",
+        "required": [
+          "cash",
+          "bank"
+        ]
+      },
+      "examples": [
+        {
+          "params": {
+            "amount": 100
+          },
+          "result": {
+            "cash": 2600,
+            "bank": 47900
+          }
+        }
+      ]
+    },
+    "bank.transfer": {
+      "permission": "app.call:bank.transfer",
+      "errors": [
+        "insufficient_funds",
+        "unknown_payee"
+      ],
+      "params": {
+        "type": "object",
+        "required": [
+          "to",
+          "amount"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "to": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000000
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 60
+          }
+        }
+      },
+      "result": {
+        "type": "object",
+        "required": [
+          "bank",
+          "to"
+        ]
+      },
+      "examples": [
+        {
+          "params": {
+            "to": "p-2287",
+            "amount": 250,
+            "reference": "Rent"
+          },
+          "result": {
+            "bank": 47750,
+            "to": "Sam Okafor"
+          }
+        }
+      ]
+    },
+    "dealership.catalog": {
+      "permission": "app.call:dealership.catalog",
+      "params": {
+        "type": "null"
+      },
+      "result": {
+        "type": "object",
+        "required": [
+          "vehicles",
+          "wallet"
+        ],
+        "properties": {
+          "vehicles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "model",
+                "name",
+                "class",
+                "price",
+                "stock",
+                "owned"
+              ]
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "params": null,
+          "result": {
+            "vehicles": [
+              {
+                "model": "pip",
+                "name": "Pip",
+                "class": "Compact",
+                "price": 6200,
+                "stock": 8,
+                "topSpeed": 152,
+                "seats": 2,
+                "owned": false
+              }
+            ],
+            "wallet": {
+              "cash": 2500,
+              "bank": 48000
+            }
+          }
+        }
+      ]
+    },
+    "dealership.purchase": {
+      "permission": "app.call:dealership.purchase",
+      "errors": [
+        "unknown_model",
+        "already_owned",
+        "out_of_stock",
+        "insufficient_funds"
+      ],
+      "params": {
+        "type": "object",
+        "required": [
+          "model",
+          "payment"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "payment": {
+            "enum": [
+              "cash",
+              "bank"
+            ]
+          }
+        }
+      },
+      "result": {
+        "type": "object",
+        "required": [
+          "model",
+          "plate",
+          "charged",
+          "payment",
+          "wallet"
+        ]
+      },
+      "examples": [
+        {
+          "params": {
+            "model": "pip",
+            "payment": "bank"
+          },
+          "result": {
+            "model": "pip",
+            "plate": "MSX 690",
+            "charged": 6200,
+            "payment": "bank",
+            "wallet": {
+              "cash": 2500,
+              "bank": 41800
+            }
+          }
+        }
+      ]
+    },
+    "dialog.respond": {
+      "permission": "app.call:dialog.respond",
+      "errors": [
+        "unknown_dialog",
+        "invalid_choice"
+      ],
+      "params": {
+        "type": "object",
+        "required": [
+          "id",
+          "choice"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "choice": {
+            "type": "string",
+            "maxLength": 32
+          }
+        }
+      },
+      "result": {
+        "type": "object",
+        "required": [
+          "accepted"
+        ]
+      },
+      "examples": [
+        {
+          "params": {
+            "id": 1,
+            "choice": "OK"
+          },
+          "result": {
+            "accepted": true
+          }
+        }
+      ]
+    },
+    "online.menu.close": {
+      "permission": "app.call:online.menu.close",
+      "notes": "SixM Online (proposed): the HUD tells the game client the menu closed (M, Esc or Backspace inside the page), so the game takes input back.",
+      "params": {
+        "type": "null"
+      },
+      "result": {
+        "type": "null"
+      },
+      "examples": [
+        {
+          "params": null,
+          "result": null
+        }
+      ]
+    },
+    "online.freeroam.spawn": {
+      "permission": "app.call:online.freeroam.spawn",
+      "notes": "SixM Online freeroam (F8 menu): spawn a vehicle by catalogue id; replaces your previous one. The server acts on the caller and their own vehicle only.",
+      "params": {
+        "type": "object",
+        "required": [
+          "model"
+        ],
+        "properties": {
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "string"
+      },
+      "examples": [
+        {
+          "params": {
+            "model": "ganado"
+          },
+          "result": "ok"
+        }
+      ]
+    },
+    "online.freeroam.delete": {
+      "permission": "app.call:online.freeroam.delete",
+      "notes": "SixM Online freeroam (F8 menu): remove your spawned vehicle. The server acts on the caller and their own vehicle only.",
+      "params": {
+        "type": "null"
+      },
+      "result": {
+        "type": "string"
+      },
+      "examples": [
+        {
+          "params": null,
+          "result": "ok"
+        }
+      ]
+    },
+    "online.freeroam.repair": {
+      "permission": "app.call:online.freeroam.repair",
+      "notes": "SixM Online freeroam (F8 menu): repair your spawned vehicle. The server acts on the caller and their own vehicle only.",
+      "params": {
+        "type": "null"
+      },
+      "result": {
+        "type": "string"
+      },
+      "examples": [
+        {
+          "params": null,
+          "result": "ok"
+        }
+      ]
+    },
+    "online.freeroam.lock": {
+      "permission": "app.call:online.freeroam.lock",
+      "notes": "SixM Online freeroam (F8 menu): lock your spawned vehicle. The server acts on the caller and their own vehicle only.",
+      "params": {
+        "type": "null"
+      },
+      "result": {
+        "type": "string"
+      },
+      "examples": [
+        {
+          "params": null,
+          "result": "ok"
+        }
+      ]
+    },
+    "online.freeroam.unlock": {
+      "permission": "app.call:online.freeroam.unlock",
+      "notes": "SixM Online freeroam (F8 menu): unlock your spawned vehicle. The server acts on the caller and their own vehicle only.",
+      "params": {
+        "type": "null"
+      },
+      "result": {
+        "type": "string"
+      },
+      "examples": [
+        {
+          "params": null,
+          "result": "ok"
+        }
+      ]
+    },
+    "online.freeroam.getout": {
+      "permission": "app.call:online.freeroam.getout",
+      "notes": "SixM Online freeroam (F8 menu): leave the vehicle you are in. The server acts on the caller and their own vehicle only.",
+      "params": {
+        "type": "null"
+      },
+      "result": {
+        "type": "string"
+      },
+      "examples": [
+        {
+          "params": null,
+          "result": "ok"
+        }
+      ]
+    },
+    "online.freeroam.heal": {
+      "permission": "app.call:online.freeroam.heal",
+      "notes": "SixM Online freeroam (F8 menu): restore your own health. The server acts on the caller and their own vehicle only.",
+      "params": {
+        "type": "null"
+      },
+      "result": {
+        "type": "string"
+      },
+      "examples": [
+        {
+          "params": null,
+          "result": "ok"
+        }
+      ]
+    },
+    "online.wallet": {
+      "permission": "app.call:online.wallet",
+      "notes": "SixM Online HUD: the local character's cash as the game counts it (null when unknown). Answered by the game client; the server is not involved.",
+      "params": {
+        "type": "null"
+      },
+      "result": {
+        "type": "object"
+      },
+      "examples": [
+        {
+          "params": null,
+          "result": {"cash": 500}
+        }
+      ]
+    },
+    "online.freeroam.god": {
+      "permission": "app.call:online.freeroam.god",
+      "notes": "SixM Online F8 menu > Player: toggle god mode. Answered by the game client for the local player only; the server is not involved.",
+      "params": {
+        "type": "null"
+      },
+      "result": {
+        "type": "string"
+      },
+      "examples": [
+        {
+          "params": null,
+          "result": "ok"
+        }
+      ]
+    },
+    "online.freeroam.never_wanted": {
+      "permission": "app.call:online.freeroam.never_wanted",
+      "notes": "SixM Online F8 menu > Player: toggle never wanted. Answered by the game client for the local player only; the server is not involved.",
+      "params": {
+        "type": "null"
+      },
+      "result": {
+        "type": "string"
+      },
+      "examples": [
+        {
+          "params": null,
+          "result": "ok"
+        }
+      ]
+    },
+    "online.freeroam.infinite_ammo": {
+      "permission": "app.call:online.freeroam.infinite_ammo",
+      "notes": "SixM Online F8 menu > Player: toggle infinite ammo. Answered by the game client for the local player only; the server is not involved.",
+      "params": {
+        "type": "null"
+      },
+      "result": {
+        "type": "string"
+      },
+      "examples": [
+        {
+          "params": null,
+          "result": "ok"
+        }
+      ]
+    },
+    "online.freeroam.stamina": {
+      "permission": "app.call:online.freeroam.stamina",
+      "notes": "SixM Online F8 menu > Player: toggle unlimited stamina. Answered by the game client for the local player only; the server is not involved.",
+      "params": {
+        "type": "null"
+      },
+      "result": {
+        "type": "string"
+      },
+      "examples": [
+        {
+          "params": null,
+          "result": "ok"
+        }
+      ]
+    },
+    "online.freeroam.clear_wanted": {
+      "permission": "app.call:online.freeroam.clear_wanted",
+      "notes": "SixM Online F8 menu > Player: clear your wanted level and the police heat (Kerosene's heat records). Local player only.",
+      "params": {
+        "type": "null"
+      },
+      "result": {
+        "type": "string"
+      },
+      "examples": [
+        {
+          "params": null,
+          "result": "ok"
+        }
+      ]
+    },
+    "online.freeroam.weapons_basic": {
+      "permission": "app.call:online.freeroam.weapons_basic",
+      "notes": "SixM Online F8 menu > Player: give the basic weapon loadout. Answered by the game client for the local player only; the server is not involved.",
+      "params": {
+        "type": "null"
+      },
+      "result": {
+        "type": "string"
+      },
+      "examples": [
+        {
+          "params": null,
+          "result": "ok"
+        }
+      ]
+    },
+    "online.freeroam.weapons_gunslinger": {
+      "permission": "app.call:online.freeroam.weapons_gunslinger",
+      "notes": "SixM Online F8 menu > Player: give the gunslinger loadout. Answered by the game client for the local player only; the server is not involved.",
+      "params": {
+        "type": "null"
+      },
+      "result": {
+        "type": "string"
+      },
+      "examples": [
+        {
+          "params": null,
+          "result": "ok"
+        }
+      ]
+    },
+    "online.freeroam.weapons_heavy": {
+      "permission": "app.call:online.freeroam.weapons_heavy",
+      "notes": "SixM Online F8 menu > Player: give the heavy weapons loadout. Answered by the game client for the local player only; the server is not involved.",
+      "params": {
+        "type": "null"
+      },
+      "result": {
+        "type": "string"
+      },
+      "examples": [
+        {
+          "params": null,
+          "result": "ok"
+        }
+      ]
+    },
+    "online.freeroam.weapons_stealth": {
+      "permission": "app.call:online.freeroam.weapons_stealth",
+      "notes": "SixM Online F8 menu > Player: give the stealth loadout. Answered by the game client for the local player only; the server is not involved.",
+      "params": {
+        "type": "null"
+      },
+      "result": {
+        "type": "string"
+      },
+      "examples": [
+        {
+          "params": null,
+          "result": "ok"
+        }
+      ]
+    },
+    "online.freeroam.clear_identification": {
+      "permission": "app.call:online.freeroam.clear_identification",
+      "notes": "SixM Online F8 menu > Player: clear what the police know about your appearance, clothing and vehicle. Local player only.",
+      "params": {
+        "type": "null"
+      },
+      "result": {
+        "type": "string"
+      },
+      "examples": [
+        {
+          "params": null,
+          "result": "ok"
+        }
+      ]
+    },
+    "sixm.chat.history": {
+      "permission": "app.call:sixm.chat.history",
+      "notes": "SixM (0.2.41): answered by the game client, not the server: the lobby chat of this session, which the chat page shows when it opens (it is a new page each time). lines: the last 100 online.chat lines the client received, oldest first (seq counts up in arrival order, at is the arrival time in Unix ms, earlier marks the server's recent chat sent when you joined); sent: your last 30 sent messages, newest last (Up recalls them). Text is cleaned by the client (no control characters or colour codes) but still untrusted. Every online.chat line the page received before this answer is in it; later ones arrive after it.",
+      "params": {
+        "type": "null"
+      },
+      "result": {
+        "type": "object",
+        "required": [
+          "lines",
+          "sent"
+        ],
+        "properties": {
+          "lines": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "required": [
+                "seq",
+                "at",
+                "from",
+                "text"
+              ],
+              "properties": {
+                "seq": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "at": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "from": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "owner",
+                    "admin",
+                    "developer",
+                    "moderator",
+                    "viewer"
+                  ]
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "notice",
+                    "reply"
+                  ]
+                },
+                "earlier": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "sent": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "params": null,
+          "result": {
+            "lines": [
+              {
+                "seq": 1,
+                "at": 1765832645000,
+                "from": "Ana",
+                "text": "anyone up for a race?",
+                "earlier": true
+              },
+              {
+                "seq": 2,
+                "at": 1765832650123,
+                "from": "Bo",
+                "text": "on my way",
+                "role": "moderator"
+              },
+              {
+                "seq": 3,
+                "at": 1765832655456,
+                "from": "SixM",
+                "text": "/help: /race, /players",
+                "kind": "reply"
+              }
+            ],
+            "sent": [
+              "/help"
+            ]
+          }
+        }
+      ]
+    },
+    "online.chat.send": {
+      "permission": "app.call:online.chat.send",
+      "notes": "SixM Online lobby chat: send a message (1-120 characters after cleaning) to everyone on the server. One a second. A text starting with / is a command (/help lists yours): the server answers only you, with an online.chat event of kind reply, and refuses commands you may not use.",
+      "params": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "additionalProperties": false
+      },
+      "result": {
+        "type": "string"
+      },
+      "examples": [
+        {
+          "params": {
+            "text": "hi"
+          },
+          "result": "sent"
+        }
+      ]
+    },
+    "online.players": {
+      "permission": "app.call:online.players",
+      "notes": "SixM Online: the names of everyone on the server, one per line.",
+      "params": {
+        "type": "null"
+      },
+      "result": {
+        "type": "string"
+      },
+      "examples": [
+        {
+          "params": null,
+          "result": "Ana\nBo"
+        }
+      ]
+    },
+    "online.players.list": {
+      "permission": "app.call:online.players.list",
+      "notes": "SixM Online player list (Z): the server's name and capacity, and every player on it sorted by name: name, ping_ms (the round trip that player's own client reports; absent when unknown), voice (unavailable: no voice chat, off, on, talking) me (your own row) and role (server operators only: owner, admin, developer, moderator or viewer). Untrusted text.",
+      "params": {
+        "type": "null"
+      },
+      "result": {
+        "type": "object",
+        "required": [
+          "server",
+          "capacity",
+          "players"
+        ],
+        "properties": {
+          "server": {
+            "type": "string"
+          },
+          "players": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "voice",
+                "me"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "ping_ms": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 60000
+                },
+                "voice": {
+                  "type": "string",
+                  "enum": [
+                    "unavailable",
+                    "off",
+                    "on",
+                    "talking"
+                  ]
+                },
+                "me": {
+                  "type": "boolean"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "owner",
+                    "admin",
+                    "developer",
+                    "moderator",
+                    "viewer"
+                  ]
+                }
+              }
+            }
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "profile": {
+            "type": "string"
+          },
+          "realm": {
+            "type": "string"
+          }
+        }
+      },
+      "examples": [
+        {
+          "params": null,
+          "result": {
+            "server": "SixM Online",
+            "players": [
+              {
+                "name": "Ana",
+                "ping_ms": 38,
+                "voice": "talking",
+                "me": true
+              },
+              {
+                "name": "Bo",
+                "voice": "unavailable",
+                "me": false,
+                "role": "moderator"
+              }
+            ],
+            "capacity": 16,
+            "profile": "online",
+            "realm": "official"
+          }
+        }
+      ]
+    }
+  },
+  "events": {
+    "sixm.session.changed": {
+      "source": "app",
+      "permission": "app.events:sixm.session.changed",
+      "notes": "SixM (C016): sent by the game client on every session state, latency or player-count change; the client drops server events in the sixm. namespace and delivers this one only to first-party resources.",
+      "schema": {
+        "type": "object",
+        "required": [
+          "state",
+          "generation",
+          "server",
+          "rtt",
+          "profile"
+        ],
+        "properties": {
+          "state": {
+            "enum": [
+              "connecting",
+              "authenticating",
+              "loading_character",
+              "synchronising_world",
+              "spawning",
+              "connected",
+              "reconnecting",
+              "disconnected",
+              "failed"
+            ]
+          },
+          "generation": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "server": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "message": {
+            "type": "string"
+          },
+          "selection": {
+            "type": "string"
+          },
+          "players": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "capacity": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "rtt": {
+            "type": "object",
+            "required": [
+              "state",
+              "ms"
+            ],
+            "properties": {
+              "state": {
+                "enum": [
+                  "unavailable",
+                  "live",
+                  "stale"
+                ]
+              },
+              "ms": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "last_ms": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "samples": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "lost": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "packet_loss": {
+            "type": "null"
+          },
+          "profile": {
+            "type": "object",
+            "required": [
+              "name",
+              "hud_modules"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "known": {
+                "type": "boolean"
+              },
+              "hud_modules": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "vitals",
+                    "location",
+                    "needs",
+                    "voice",
+                    "vehicle",
+                    "economy",
+                    "cash",
+                    "rank",
+                    "objective",
+                    "race",
+                    "combat",
+                    "menu"
+                  ]
+                }
+              }
+            }
+          },
+          "native": {
+            "type": "object",
+            "properties": {
+              "objective": {
+                "type": "boolean"
+              },
+              "race": {
+                "type": "boolean"
+              },
+              "notifications": {
+                "type": "boolean"
+              },
+              "health": {
+                "type": "boolean"
+              },
+              "gps": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "state": "connected",
+          "generation": 7,
+          "server": "SixM Freeroam Alpha",
+          "message": "",
+          "selection": "3",
+          "players": 2,
+          "capacity": 8,
+          "rtt": {
+            "state": "live",
+            "ms": 41,
+            "last_ms": 39,
+            "samples": 12,
+            "lost": 0
+          },
+          "packet_loss": null,
+          "profile": {
+            "name": "freeroam",
+            "known": true,
+            "hud_modules": [
+              "vitals",
+              "vehicle"
+            ]
+          }
+        }
+      ]
+    },
+    "player.vitals": {
+      "source": "app",
+      "permission": "app.events:player.vitals",
+      "notes": "SixM (C009): the character's own vitals on activation and on every change (server-authoritative).",
+      "schema": {
+        "type": "object",
+        "required": [
+          "character_id",
+          "health",
+          "max_health",
+          "armor",
+          "max_armor",
+          "state"
+        ],
+        "properties": {
+          "character_id": {
+            "type": "string"
+          },
+          "health": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_health": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "armor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_armor": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "state": {
+            "enum": [
+              "alive",
+              "dead"
+            ]
+          }
+        }
+      },
+      "examples": [
+        {
+          "character_id": "c1",
+          "health": 100,
+          "max_health": 100,
+          "armor": 0,
+          "max_armor": 100,
+          "state": "alive",
+          "cause": "",
+          "source": "",
+          "died_at": 0,
+          "deaths": 0,
+          "respawned_at": 0
+        }
+      ]
+    },
+    "player.died": {
+      "source": "app",
+      "permission": "app.events:player.died",
+      "schema": {
+        "type": "object",
+        "required": [
+          "cause",
+          "deaths"
+        ],
+        "properties": {
+          "cause": {
+            "type": "string"
+          },
+          "deaths": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "examples": [
+        {
+          "cause": "fall",
+          "deaths": 1
+        }
+      ]
+    },
+    "player.respawned": {
+      "source": "app",
+      "permission": "app.events:player.respawned",
+      "schema": {
+        "type": "object",
+        "required": [
+          "health",
+          "armor"
+        ],
+        "properties": {
+          "health": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "armor": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "examples": [
+        {
+          "location": null,
+          "health": 100,
+          "armor": 0
+        }
+      ]
+    },
+    "wallet.changed": {
+      "source": "app",
+      "permission": "app.events:wallet.changed",
+      "schema": {
+        "type": "object",
+        "required": [
+          "cash",
+          "bank"
+        ]
+      },
+      "examples": [
+        {
+          "cash": 2400,
+          "bank": 41650
+        }
+      ]
+    },
+    "hud.status": {
+      "source": "app",
+      "permission": "app.events:hud.status",
+      "notes": "Optional members the example HUD shows when present: hunger, thirst, stamina (0-100), voice, talking, speed (null hides the vehicle block), speed_unit, fuel (0-100), gear, seatbelt.",
+      "schema": {
+        "type": "object",
+        "required": [
+          "health",
+          "armor",
+          "cash",
+          "bank",
+          "time",
+          "heading",
+          "street",
+          "job"
+        ],
+        "properties": {
+          "hunger": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "thirst": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "stamina": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "voice": {
+            "enum": [
+              "whisper",
+              "normal",
+              "shout"
+            ]
+          },
+          "talking": {
+            "type": "boolean"
+          },
+          "speed": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "speed_unit": {
+            "type": "string",
+            "maxLength": 8
+          },
+          "fuel": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "gear": {
+            "type": [
+              "string",
+              "integer"
+            ]
+          },
+          "seatbelt": {
+            "type": "boolean"
+          }
+        }
+      },
+      "examples": [
+        {
+          "health": 72,
+          "armor": 15,
+          "cash": 2500,
+          "bank": 48000,
+          "time": "08:31",
+          "heading": 7.5,
+          "street": "Harbor St",
+          "job": "unemployed"
+        }
+      ]
+    },
+    "inventory.changed": {
+      "source": "app",
+      "permission": "app.events:inventory.changed",
+      "notes": "The first page, as inventory.list; when next_cursor is not null, fetch the rest with inventory.list {cursor}.",
+      "schema": {
+        "type": "object",
+        "required": [
+          "items",
+          "weight",
+          "capacity"
+        ],
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 16
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "examples": [
+        {
+          "items": [],
+          "weight": 0,
+          "capacity": 30,
+          "total": 0,
+          "revision": "cbf29ce484222325",
+          "next_cursor": null
+        }
+      ]
+    },
+    "dealership.stock": {
+      "source": "app",
+      "permission": "app.events:dealership.stock",
+      "schema": {
+        "type": "object",
+        "required": [
+          "model",
+          "stock"
+        ],
+        "properties": {
+          "stock": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "examples": [
+        {
+          "model": "pip",
+          "stock": 7
+        }
+      ]
+    },
+    "notify.push": {
+      "source": "app",
+      "permission": "app.events:notify.push",
+      "schema": {
+        "type": "object",
+        "required": [
+          "kind",
+          "title",
+          "text"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "info",
+              "success",
+              "warning",
+              "error"
+            ]
+          }
+        }
+      },
+      "examples": [
+        {
+          "kind": "success",
+          "title": "Vehicle purchased",
+          "text": "Pip is waiting outside."
+        }
+      ]
+    },
+    "dialog.show": {
+      "source": "app",
+      "permission": "app.events:dialog.show",
+      "schema": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "text",
+          "buttons"
+        ],
+        "properties": {
+          "buttons": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "id": 1,
+          "title": "Pay the fine?",
+          "text": "A fine of 150 has been issued.",
+          "buttons": [
+            "Pay now",
+            "Contest"
+          ]
+        }
+      ]
+    },
+    "online.menu": {
+      "source": "app",
+      "permission": "app.events:online.menu",
+      "notes": "SixM Online (proposed): sent by the game client when the player presses the menu key (M) or closes the menu from the game; the client also gives the HUD view input and focus while open, as for dialog.show.",
+      "schema": {
+        "type": "object",
+        "required": [
+          "open"
+        ],
+        "properties": {
+          "open": {
+            "type": "boolean"
+          }
+        }
+      },
+      "examples": [
+        {
+          "open": true
+        }
+      ]
+    }
+  },
+  "script_functions": {
+    "jobs.list": {
+      "permission": "script.call:jobs.list",
+      "args": [],
+      "result": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "name",
+            "pay"
+          ]
+        }
+      },
+      "examples": [
+        {
+          "args": [],
+          "result": [
+            {
+              "id": "taxi",
+              "name": "Taxi driver",
+              "pay": 120
+            }
+          ]
+        }
+      ]
+    },
+    "jobs.join": {
+      "permission": "script.call:jobs.join",
+      "errors": [
+        "invalid_job",
+        "no_character"
+      ],
+      "args": [
+        {
+          "type": "string"
+        }
+      ],
+      "result": {
+        "type": "object",
+        "required": [
+          "job"
+        ]
+      },
+      "examples": [
+        {
+          "args": [
+            "mechanic"
+          ],
+          "result": {
+            "job": "mechanic"
+          }
+        }
+      ]
+    },
+    "characters.capabilities": {
+      "permission": "script.call:characters.capabilities",
+      "args": [],
+      "result": {
+        "type": "object",
+        "required": [
+          "schema",
+          "archetypes",
+          "skin_tones",
+          "eye_colors",
+          "hair_styles",
+          "hair_colors",
+          "face_morphs",
+          "body_parameters",
+          "clothing",
+          "accessories"
+        ]
+      },
+      "notes": "capabilities.v1 (A006); counts are exclusive (0..n-1), max_drawable/max_texture inclusive (0..max)"
+    },
+    "characters.list": {
+      "permission": "script.call:characters.list",
+      "errors": [
+        "invalid_params",
+        "cursor_expired",
+        "permission-denied"
+      ],
+      "notes": "Paged (SixM bounded replies): cursor and limit go next to account_id; a bad cursor or limit is invalid_params.",
+      "args": [
+        {
+          "type": "object",
+          "required": [
+            "account_id"
+          ],
+          "properties": {
+            "cursor": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 40
+            },
+            "limit": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 50
+            }
+          }
+        }
+      ],
+      "result": {
+        "type": "object",
+        "required": [
+          "account_id",
+          "characters",
+          "max_characters"
+        ],
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 16
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "characters.create": {
+      "permission": "script.call:characters.create",
+      "errors": [
+        "invalid-argument",
+        "already-exists",
+        "limit-exceeded",
+        "permission-denied"
+      ],
+      "args": [
+        {
+          "type": "object",
+          "required": [
+            "account_id",
+            "name",
+            "appearance"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 5,
+              "maxLength": 41
+            },
+            "appearance": {
+              "type": "object",
+              "required": [
+                "schema",
+                "archetype"
+              ]
+            },
+            "metadata": {
+              "type": "object"
+            }
+          }
+        }
+      ],
+      "result": {
+        "type": "object",
+        "required": [
+          "character_id",
+          "name",
+          "appearance"
+        ]
+      }
+    },
+    "characters.select": {
+      "permission": "script.call:characters.select",
+      "args": [
+        {
+          "type": "object",
+          "required": [
+            "account_id",
+            "character_id"
+          ]
+        }
+      ],
+      "result": {
+        "type": "object",
+        "required": [
+          "character_id"
+        ]
+      }
+    },
+    "characters.get": {
+      "permission": "script.call:characters.get",
+      "args": [
+        {
+          "type": "object",
+          "required": [
+            "character_id"
+          ]
+        }
+      ],
+      "result": {
+        "type": "object",
+        "required": [
+          "character_id"
+        ]
+      }
+    },
+    "characters.set_appearance": {
+      "permission": "script.call:characters.set_appearance",
+      "args": [
+        {
+          "type": "object",
+          "required": [
+            "character_id",
+            "appearance"
+          ]
+        }
+      ],
+      "result": {
+        "type": "object",
+        "required": [
+          "character_id",
+          "appearance"
+        ]
+      }
+    },
+    "characters.retire": {
+      "permission": "script.call:characters.retire",
+      "errors": [
+        "invalid-state"
+      ],
+      "args": [
+        {
+          "type": "object",
+          "required": [
+            "account_id",
+            "character_id"
+          ]
+        }
+      ],
+      "result": {
+        "type": "object",
+        "required": [
+          "retired"
+        ]
+      }
+    },
+    "outfits.save": {
+      "permission": "script.call:outfits.save",
+      "args": [
+        {
+          "type": "object",
+          "required": [
+            "character_id",
+            "name",
+            "outfit"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32
+            },
+            "outfit": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "clothing": {
+                  "type": "array"
+                },
+                "accessories": {
+                  "type": "array"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "result": {
+        "type": "object",
+        "required": [
+          "name",
+          "saved"
+        ]
+      }
+    },
+    "outfits.list": {
+      "permission": "script.call:outfits.list",
+      "args": [
+        {
+          "type": "object",
+          "required": [
+            "character_id"
+          ]
+        }
+      ],
+      "result": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "outfit"
+          ]
+        }
+      }
+    },
+    "outfits.apply": {
+      "permission": "script.call:outfits.apply",
+      "args": [
+        {
+          "type": "object",
+          "required": [
+            "character_id",
+            "name"
+          ]
+        }
+      ],
+      "result": {
+        "type": "object",
+        "required": [
+          "character_id",
+          "appearance"
+        ]
+      }
+    },
+    "outfits.delete": {
+      "permission": "script.call:outfits.delete",
+      "args": [
+        {
+          "type": "object",
+          "required": [
+            "character_id",
+            "name"
+          ]
+        }
+      ],
+      "result": {
+        "type": "object",
+        "required": [
+          "deleted"
+        ]
+      }
+    },
+    "profiles.save": {
+      "permission": "script.call:profiles.save",
+      "notes": "demo-only, not part of A006",
+      "args": [
+        {
+          "type": "object",
+          "required": [
+            "character_id",
+            "name",
+            "profile"
+          ]
+        }
+      ],
+      "result": {
+        "type": "object",
+        "required": [
+          "name",
+          "saved"
+        ]
+      }
+    },
+    "property.list": {
+      "permission": "script.call:property.list",
+      "args": [
+        {
+          "type": "object",
+          "properties": {
+            "filter": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "state": {
+                  "enum": [
+                    "available",
+                    "owned",
+                    "rented"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ],
+      "result": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "kind",
+            "name",
+            "price",
+            "currency",
+            "rent",
+            "state",
+            "owners",
+            "interior_id"
+          ]
+        }
+      }
+    },
+    "property.get": {
+      "permission": "script.call:property.get",
+      "args": [
+        {
+          "type": "object",
+          "required": [
+            "property_id"
+          ]
+        }
+      ],
+      "result": {
+        "type": "object",
+        "required": [
+          "id",
+          "state"
+        ]
+      }
+    },
+    "session.character": {
+      "permission": "script.call:session.character",
+      "errors": [
+        "permission-denied"
+      ],
+      "args": [],
+      "result": {
+        "type": "object",
+        "required": [
+          "character_id",
+          "name"
+        ]
+      },
+      "notes": "the session's active character; permission-denied (no-session) without one"
+    },
+    "characters.find": {
+      "permission": "script.call:characters.find",
+      "args": [
+        {
+          "type": "object",
+          "required": [
+            "query"
+          ],
+          "properties": {
+            "query": {
+              "type": "string",
+              "minLength": 2
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          }
+        }
+      ],
+      "result": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "character_id",
+            "name"
+          ]
+        }
+      },
+      "examples": [
+        {
+          "args": [
+            {
+              "query": "alex"
+            }
+          ],
+          "result": [
+            {
+              "character_id": "9b2e4f10-0000-4000-8000-0000000c0101",
+              "name": "Alex Moreno"
+            }
+          ]
+        }
+      ]
+    },
+    "property.access_list": {
+      "permission": "script.call:property.access_list",
+      "args": [
+        {
+          "type": "object",
+          "required": [
+            "property_id"
+          ]
+        }
+      ],
+      "result": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "character_id",
+            "name",
+            "level",
+            "granted_by",
+            "expires_at"
+          ]
+        }
+      }
+    },
+    "property.purchase": {
+      "permission": "script.call:property.purchase",
+      "notes": "acts for the session character; character_id, if sent, must be that character",
+      "errors": [
+        "invalid-state",
+        "invalid-argument",
+        "not-found",
+        "permission-denied"
+      ],
+      "args": [
+        {
+          "type": "object",
+          "required": [
+            "property_id",
+            "payment"
+          ],
+          "properties": {
+            "payment": {
+              "enum": [
+                "cash",
+                "bank"
+              ]
+            },
+            "request_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        }
+      ],
+      "result": {
+        "type": "object",
+        "required": [
+          "property",
+          "wallet"
+        ]
+      }
+    },
+    "property.rent": {
+      "permission": "script.call:property.rent",
+      "args": [
+        {
+          "type": "object",
+          "required": [
+            "property_id",
+            "periods"
+          ],
+          "properties": {
+            "periods": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 52
+            },
+            "payment": {
+              "enum": [
+                "cash",
+                "bank"
+              ]
+            }
+          }
+        }
+      ],
+      "result": {
+        "type": "object",
+        "required": [
+          "property",
+          "wallet"
+        ]
+      }
+    },
+    "property.sell": {
+      "permission": "script.call:property.sell",
+      "args": [
+        {
+          "type": "object",
+          "required": [
+            "property_id"
+          ]
+        }
+      ],
+      "result": {
+        "type": "object",
+        "required": [
+          "refund",
+          "currency",
+          "wallet"
+        ]
+      }
+    },
+    "property.can_enter": {
+      "permission": "script.call:property.can_enter",
+      "args": [
+        {
+          "type": "object",
+          "required": [
+            "property_id",
+            "character_id"
+          ]
+        }
+      ],
+      "result": {
+        "type": "object",
+        "required": [
+          "allowed",
+          "level"
+        ]
+      }
+    },
+    "property.grant_access": {
+      "permission": "script.call:property.grant_access",
+      "args": [
+        {
+          "type": "object",
+          "required": [
+            "property_id",
+            "target_id",
+            "level"
+          ],
+          "properties": {
+            "level": {
+              "enum": [
+                "guest",
+                "resident",
+                "manager"
+              ]
+            },
+            "expires_at": {
+              "type": "integer"
+            }
+          }
+        }
+      ],
+      "result": {
+        "type": "object",
+        "required": [
+          "target_id",
+          "level"
+        ]
+      }
+    },
+    "property.revoke_access": {
+      "permission": "script.call:property.revoke_access",
+      "args": [
+        {
+          "type": "object",
+          "required": [
+            "property_id",
+            "target_id"
+          ]
+        }
+      ],
+      "result": {
+        "type": "object",
+        "required": [
+          "target_id",
+          "level"
+        ]
+      }
+    },
+    "online.profile": {
+      "permission": "script.call:online.profile",
+      "notes": "SixM Online menu, Profile section. Every member is optional and checked on its own; stats: an object of label -> number or short text (at most 8 shown).",
+      "args": [],
+      "result": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "rank": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rp": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rank_rp": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "next_rank_rp": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cash": {
+            "type": "number"
+          },
+          "stats": {
+            "type": "object"
+          }
+        }
+      },
+      "examples": [
+        {
+          "args": [],
+          "result": {
+            "name": "Ana O'Neill",
+            "rank": 12,
+            "rp": 15400,
+            "rank_rp": 12000,
+            "next_rank_rp": 18000,
+            "cash": 2500,
+            "stats": {
+              "trials_completed": 7,
+              "races_won": 2,
+              "best_marina_steps": "0:41.23"
+            }
+          }
+        }
+      ]
+    },
+    "online.activities.list": {
+      "permission": "script.call:online.activities.list",
+      "notes": "Joinable activity instances (at most 20 shown). joinable false shows \"Full\".",
+      "args": [],
+      "result": {
+        "type": "object",
+        "required": [
+          "activities"
+        ],
+        "properties": {
+          "activities": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name"
+              ],
+              "properties": {
+                "id": {
+                  "type": [
+                    "string",
+                    "integer"
+                  ]
+                },
+                "name": {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                "kind": {
+                  "type": "string",
+                  "maxLength": 16
+                },
+                "mode": {
+                  "enum": [
+                    "foot",
+                    "vehicle"
+                  ]
+                },
+                "players": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "max_players": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "state": {
+                  "type": "string",
+                  "maxLength": 16
+                },
+                "joined": {
+                  "type": "boolean"
+                },
+                "joinable": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      },
+      "examples": [
+        {
+          "args": [],
+          "result": {
+            "activities": [
+              {
+                "id": "trial-marina",
+                "name": "Marina Steps",
+                "kind": "trial",
+                "mode": "foot",
+                "players": 1,
+                "max_players": 8,
+                "state": "lobby",
+                "joined": false
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "online.activities.join": {
+      "permission": "script.call:online.activities.join",
+      "notes": "Join one instance; an error message is shown next to it.",
+      "errors": [
+        "not-found",
+        "invalid-state"
+      ],
+      "args": [
+        {
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": [
+                "string",
+                "integer"
+              ]
+            }
+          }
+        }
+      ],
+      "result": {
+        "type": "object"
+      },
+      "examples": [
+        {
+          "args": [
+            {
+              "id": "trial-marina"
+            }
+          ],
+          "result": {
+            "joined": "trial-marina"
+          }
+        }
+      ]
+    },
+    "online.activities.leave": {
+      "permission": "script.call:online.activities.leave",
+      "notes": "Leave the instance.",
+      "errors": [
+        "not-found"
+      ],
+      "args": [
+        {
+          "type": "object",
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": [
+                "string",
+                "integer"
+              ]
+            }
+          }
+        }
+      ],
+      "result": {
+        "type": "object"
+      },
+      "examples": [
+        {
+          "args": [
+            {
+              "id": "trial-marina"
+            }
+          ],
+          "result": {
+            "left": "trial-marina"
+          }
+        }
+      ]
+    },
+    "online.session": {
+      "permission": "script.call:online.session",
+      "notes": "Menu Session section, merged with the client's own session status (sixm.session.get).",
+      "args": [],
+      "result": {
+        "type": "object",
+        "properties": {
+          "server": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "players": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "rtt_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "jitter_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "loss_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "region": {
+            "type": "string",
+            "maxLength": 32
+          }
+        }
+      },
+      "examples": [
+        {
+          "args": [],
+          "result": {
+            "server": "SixM Online Test",
+            "players": 4,
+            "capacity": 32,
+            "rtt_ms": 38,
+            "jitter_ms": 3,
+            "loss_pct": 0.2,
+            "region": "EU Central"
+          }
+        }
+      ]
+    }
+  },
+  "script_events": {
+    "jobs.changed": {
+      "permission": "script.events:jobs.changed",
+      "schema": {
+        "type": "object",
+        "required": [
+          "job"
+        ]
+      },
+      "examples": [
+        {
+          "job": "mechanic"
+        }
+      ]
+    },
+    "gameplay.character.created": {
+      "permission": "script.events:gameplay.character.created",
+      "schema": {
+        "type": "object",
+        "required": [
+          "v",
+          "account_id",
+          "character_id",
+          "name"
+        ],
+        "properties": {
+          "v": {
+            "const": 1
+          }
+        }
+      },
+      "examples": [
+        {
+          "v": 1,
+          "account_id": "a",
+          "character_id": "c",
+          "name": "Ana Lee"
+        }
+      ]
+    },
+    "gameplay.character.selected": {
+      "permission": "script.events:gameplay.character.selected",
+      "schema": {
+        "type": "object",
+        "required": [
+          "v",
+          "account_id",
+          "character_id"
+        ]
+      }
+    },
+    "gameplay.character.retired": {
+      "permission": "script.events:gameplay.character.retired",
+      "schema": {
+        "type": "object",
+        "required": [
+          "v",
+          "account_id",
+          "character_id"
+        ]
+      }
+    },
+    "gameplay.character.appearance_changed": {
+      "permission": "script.events:gameplay.character.appearance_changed",
+      "schema": {
+        "type": "object",
+        "required": [
+          "v",
+          "character_id"
+        ]
+      }
+    },
+    "gameplay.economy.transaction": {
+      "permission": "script.events:gameplay.economy.transaction",
+      "schema": {
+        "type": "object",
+        "required": [
+          "v",
+          "character_id",
+          "kind",
+          "amount",
+          "currency",
+          "account"
+        ]
+      }
+    },
+    "gameplay.property.purchased": {
+      "permission": "script.events:gameplay.property.purchased",
+      "schema": {
+        "type": "object",
+        "required": [
+          "v",
+          "property_id",
+          "character_id",
+          "price",
+          "currency"
+        ]
+      }
+    },
+    "gameplay.property.sold": {
+      "permission": "script.events:gameplay.property.sold",
+      "schema": {
+        "type": "object",
+        "required": [
+          "v",
+          "property_id",
+          "character_id",
+          "refund",
+          "currency"
+        ]
+      }
+    },
+    "gameplay.property.rented": {
+      "permission": "script.events:gameplay.property.rented",
+      "schema": {
+        "type": "object",
+        "required": [
+          "v",
+          "property_id",
+          "character_id",
+          "until"
+        ]
+      }
+    },
+    "gameplay.property.access_changed": {
+      "permission": "script.events:gameplay.property.access_changed",
+      "schema": {
+        "type": "object",
+        "required": [
+          "v",
+          "property_id",
+          "target_id",
+          "level",
+          "character_id"
+        ]
+      }
+    },
+    "online.rank.changed": {
+      "permission": "script.events:online.rank.changed",
+      "notes": "SixM Online (contract v1): after login (gained 0, reason \"login\") and after every RP grant. rank_rp/next_rank_rp: RP of the current and next rank (equal at the top rank). The HUD shows the rank badge and RP bar, \"+N RP\" and a rank-up banner.",
+      "schema": {
+        "type": "object",
+        "required": [
+          "rank",
+          "rp",
+          "rank_rp",
+          "next_rank_rp",
+          "gained",
+          "reason"
+        ],
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9999
+          },
+          "rp": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rank_rp": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "next_rank_rp": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "gained": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 32
+          }
+        }
+      },
+      "examples": [
+        {
+          "rank": 12,
+          "rp": 15400,
+          "rank_rp": 12000,
+          "next_rank_rp": 18000,
+          "gained": 0,
+          "reason": "login"
+        },
+        {
+          "rank": 13,
+          "rp": 18250,
+          "rank_rp": 18000,
+          "next_rank_rp": 24500,
+          "gained": 2850,
+          "reason": "race"
+        }
+      ]
+    },
+    "online.objective": {
+      "permission": "script.events:online.objective",
+      "notes": "Objective line, bottom centre. Empty text clears it. The position (server frame metres) gives a distance only when the HUD knows the player position (not yet: none reaches the HUD).",
+      "schema": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "z": {
+            "type": "number"
+          }
+        }
+      },
+      "examples": [
+        {
+          "text": "Go to the start of Marina Steps.",
+          "x": 120,
+          "y": -340,
+          "z": 8
+        },
+        {
+          "text": ""
+        }
+      ]
+    },
+    "online.race.lobby": {
+      "permission": "script.events:online.race.lobby",
+      "notes": "While waiting at the start. mode: \"foot\" (time trial, shown as TRIAL) or \"vehicle\" (RACE).",
+      "schema": {
+        "type": "object",
+        "required": [
+          "race_id",
+          "name",
+          "players",
+          "max_players",
+          "starts_in_ms"
+        ],
+        "properties": {
+          "race_id": {
+            "type": [
+              "string",
+              "integer"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 48
+          },
+          "mode": {
+            "enum": [
+              "foot",
+              "vehicle"
+            ]
+          },
+          "players": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_players": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "starts_in_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        }
+      },
+      "examples": [
+        {
+          "race_id": "trial-marina",
+          "name": "Marina Steps",
+          "mode": "foot",
+          "players": 1,
+          "max_players": 8,
+          "starts_in_ms": 24000
+        }
+      ]
+    },
+    "online.race.countdown": {
+      "permission": "script.events:online.race.countdown",
+      "notes": "3, 2, 1, 0 (0 = GO).",
+      "schema": {
+        "type": "object",
+        "required": [
+          "seconds"
+        ],
+        "properties": {
+          "seconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10
+          }
+        }
+      },
+      "examples": [
+        {
+          "seconds": 3
+        },
+        {
+          "seconds": 0
+        }
+      ]
+    },
+    "online.race.checkpoint": {
+      "permission": "script.events:online.race.checkpoint",
+      "notes": "After the start and after each validated checkpoint; index is 1-based; next is null at the finish.",
+      "schema": {
+        "type": "object",
+        "required": [
+          "index",
+          "total",
+          "lap",
+          "laps"
+        ],
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "lap": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "laps": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "next": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "after": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        }
+      },
+      "examples": [
+        {
+          "index": 4,
+          "total": 9,
+          "lap": 1,
+          "laps": 1,
+          "next": {
+            "x": 130,
+            "y": -310,
+            "z": 9,
+            "radius": 6
+          },
+          "after": null
+        }
+      ]
+    },
+    "online.race.position": {
+      "permission": "script.events:online.race.position",
+      "notes": "About twice a second while racing. The HUD runs the clock between updates.",
+      "schema": {
+        "type": "object",
+        "required": [
+          "position",
+          "racers",
+          "elapsed_ms"
+        ],
+        "properties": {
+          "position": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "racers": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "elapsed_ms": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "examples": [
+        {
+          "position": 2,
+          "racers": 5,
+          "elapsed_ms": 31240
+        }
+      ]
+    },
+    "online.race.finished": {
+      "permission": "script.events:online.race.finished",
+      "notes": "For this player: the results card until online.race.ended.",
+      "schema": {
+        "type": "object",
+        "required": [
+          "position",
+          "racers",
+          "time_ms",
+          "cash",
+          "rp"
+        ],
+        "properties": {
+          "position": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "racers": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "time_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cash": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rp": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "examples": [
+        {
+          "position": 1,
+          "racers": 1,
+          "time_ms": 41230,
+          "cash": 250,
+          "rp": 40
+        }
+      ]
+    },
+    "online.race.ended": {
+      "permission": "script.events:online.race.ended",
+      "notes": "Clears the race UI. An end naming another race than the lobby's is ignored.",
+      "schema": {
+        "type": "object",
+        "required": [
+          "race_id",
+          "reason"
+        ],
+        "properties": {
+          "race_id": {
+            "type": [
+              "string",
+              "integer"
+            ]
+          },
+          "reason": {
+            "enum": [
+              "finished",
+              "cancelled",
+              "left"
+            ]
+          }
+        }
+      },
+      "examples": [
+        {
+          "race_id": "trial-marina",
+          "reason": "finished"
+        }
+      ]
+    },
+    "online.activity.result": {
+      "permission": "script.events:online.activity.result",
+      "notes": "Proposed (not in contract v1): a results card for any activity, shown 10 s. position needs racers.",
+      "schema": {
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "racers": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "time_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cash": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rp": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "examples": [
+        {
+          "title": "Delivery complete",
+          "cash": 300,
+          "rp": 25
+        }
+      ]
+    },
+    "online.notify": {
+      "permission": "script.events:online.notify",
+      "notes": "A short player notification from a server resource: a toast for 6 s (at most 3), unless the game shows notifications itself (session native.notifications).",
+      "schema": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        }
+      },
+      "examples": [
+        {
+          "text": "You joined Marina Steps. Walk into the start area."
+        }
+      ]
+    },
+    "online.kill": {
+      "permission": "script.events:online.kill",
+      "notes": "Kill feed (combat module, off in the online preset). killer \"\" = a crash.",
+      "schema": {
+        "type": "object",
+        "required": [
+          "killer",
+          "victim",
+          "weapon",
+          "killer_vehicle"
+        ],
+        "properties": {
+          "killer": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "victim": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "weapon": {
+            "type": "string",
+            "maxLength": 24
+          },
+          "killer_vehicle": {
+            "type": "string",
+            "maxLength": 32
+          }
+        }
+      },
+      "examples": [
+        {
+          "killer": "Viper",
+          "victim": "Bo",
+          "weapon": "missile",
+          "killer_vehicle": "jet"
+        },
+        {
+          "killer": "",
+          "victim": "Rook",
+          "weapon": "",
+          "killer_vehicle": ""
+        }
+      ]
+    },
+    "online.lock": {
+      "permission": "script.events:online.lock",
+      "notes": "To the target of a missile lock: a flashing LOCK warning.",
+      "schema": {
+        "type": "object",
+        "required": [
+          "state",
+          "by"
+        ],
+        "properties": {
+          "state": {
+            "enum": [
+              "none",
+              "locking",
+              "locked"
+            ]
+          },
+          "by": {
+            "type": "string",
+            "maxLength": 32
+          }
+        }
+      },
+      "examples": [
+        {
+          "state": "locked",
+          "by": "Viper"
+        }
+      ]
+    },
+    "online.missile": {
+      "permission": "script.events:online.missile",
+      "notes": "To the target of a fired missile: MISSILE INCOMING (cleared by \"clear\", or after 15 s).",
+      "schema": {
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "properties": {
+          "state": {
+            "enum": [
+              "incoming",
+              "clear"
+            ]
+          }
+        }
+      },
+      "examples": [
+        {
+          "state": "incoming"
+        }
+      ]
+    },
+    "online.weapon": {
+      "permission": "script.events:online.weapon",
+      "notes": "To a pilot: weapon box. An empty weapon hides it (send it when the pilot leaves the aircraft).",
+      "schema": {
+        "type": "object",
+        "required": [
+          "weapon"
+        ],
+        "properties": {
+          "weapon": {
+            "type": "string",
+            "maxLength": 16
+          },
+          "ammo": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_ammo": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "lock_state": {
+            "enum": [
+              "none",
+              "locking",
+              "locked"
+            ]
+          }
+        }
+      },
+      "examples": [
+        {
+          "weapon": "missile",
+          "ammo": 2,
+          "max_ammo": 4,
+          "lock_state": "locked"
+        },
+        {
+          "weapon": ""
+        }
+      ]
+    },
+    "online.chat": {
+      "permission": "script.events:online.chat",
+      "notes": "SixM Online lobby chat: {from, text} for every message sent on the server, including your own; role when the sender is a server operator; kind notice for a server announcement (from SERVER) and reply for the answer to your own / command; earlier (online.chat 1.4) for the recent lines the server sends once when you join.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "admin",
+              "developer",
+              "moderator",
+              "viewer"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "notice",
+              "reply"
+            ]
+          },
+          "earlier": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

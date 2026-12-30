@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>My panel</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Served by the host from every resource origin; do not ship your own copy. -->
+  <script src="/_msix/msix-ui.js"></script>
+  <script src="dev-mocks.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="panel" aria-labelledby="title">
+    <header><h1 id="title">My panel</h1><button id="close" class="ghost" aria-label="Close">Esc</button></header>
+    <p>Count: <strong id="count">…</strong></p>
+    <button id="increment" class="primary">Add one</button>
+    <p id="status" class="status" role="status"></p>
+  </main>
+</body>
+</html>

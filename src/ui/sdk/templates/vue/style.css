@@ -1,0 +1,14 @@
+/* The page background is transparent: the game shows through. Style your own elements. */
+:root { color-scheme: dark; font-family: "Segoe UI", system-ui, sans-serif; color: #e8edf5; }
+html, body { margin: 0; height: 100%; background: transparent; }
+.panel { position: absolute; inset: 24px auto auto 24px; width: 320px; padding: 16px 18px; border-radius: 12px;
+         background: rgba(14, 18, 26, 0.92); border: 1px solid rgba(255, 255, 255, 0.08); }
+header { display: flex; justify-content: space-between; align-items: center; }
+h1 { font-size: 18px; margin: 0; }
+button { font: inherit; color: inherit; border-radius: 8px; padding: 8px 14px; cursor: pointer;
+         background: rgba(79, 179, 255, 0.16); border: 1px solid rgba(79, 179, 255, 0.45); }
+button.primary { background: #4fb3ff; color: #071423; font-weight: 600; }
+button.ghost { background: transparent; border-color: rgba(255, 255, 255, 0.15); padding: 4px 10px; }
+button:focus-visible { outline: 2px solid #4fb3ff; outline-offset: 2px; }
+.status { min-height: 1.2em; color: #8c97ab; font-size: 13px; }
+.status.bad { color: #ff5d6c; }

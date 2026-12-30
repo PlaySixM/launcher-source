@@ -1,0 +1,7 @@
+{
+  "id": "my-vue-panel",
+  "version": "0.1.0",
+  "title": "My Vue panel",
+  "entry": "index.html",
+  "permissions": ["app.call:example.*", "app.events:example.changed", "ui.focus"]
+}

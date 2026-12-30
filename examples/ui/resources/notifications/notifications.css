@@ -1,0 +1,23 @@
+@font-face { font-family: "SixM Text"; font-weight: 400; src: local("Segoe UI"); ascent-override: 102.5%; descent-override: 30.5%; line-gap-override: 0%; }
+@font-face { font-family: "SixM Text"; font-weight: 600; src: local("Segoe UI Semibold"); ascent-override: 102.5%; descent-override: 30.5%; line-gap-override: 0%; }
+@font-face { font-family: "SixM Text"; font-weight: 700; src: local("Segoe UI Bold"); ascent-override: 102.5%; descent-override: 30.5%; line-gap-override: 0%; }
+:root { font-size: clamp(11px, 1.6vh, 26px); }
+/* Toasts sit on the right, under the HUD's money. */
+#toasts { position: absolute; top: 11rem; right: 1.8rem; width: min(24rem, calc(100vw - 3.6rem)); display: grid; gap: 0.4rem; }
+#toasts .mx-toast { font-size: max(12px, 0.85rem); }
+.mx-dialog-actions { justify-content: space-between; align-items: center; }
+.buttons { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
+.dlg-hints { font-size: var(--mx-fs-sm); }
+/* SixM Online: the SixM HUD's look (near-black violet, one pink edge, Segoe UI Semibold like the F8 menu and the
+   game-drawn HUD). Top right, under the game-drawn lobby bar and clear of the game's own cash and bank stack below
+   it; compact, square, the edge in the notice's tone (pink for information). */
+#toasts { top: 14vh; right: 1.2vw; width: min(20rem, calc(100vw - 2.4vw)); gap: 0.25rem; }
+#toasts .mx-toast { --mx-tone: #ff3d8b; grid-template-columns: 1.1rem 1fr; gap: 0.5rem; padding: 0.45rem 0.65rem 0.5rem;
+  border: 0; border-left: 0.25rem solid var(--mx-tone); border-radius: 0; background: rgba(17, 7, 24, 0.86); box-shadow: none;
+  color: #f7f0fa; font-family: 'SixM Text', 'Segoe UI', sans-serif; font-weight: 600; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.7); }
+#toasts .mx-toast.success { --mx-tone: #5be38a; } #toasts .mx-toast.warning { --mx-tone: #f2c230; } #toasts .mx-toast.error { --mx-tone: #e5484d; }
+#toasts .mx-toast-icon { width: 1.1rem; height: 1.1rem; background: none; }
+#toasts .mx-toast-icon .mx-icon { width: 0.95rem; height: 0.95rem; }
+#toasts .mx-toast-title { font-family: inherit; font-weight: 600; font-size: max(11px, 0.85rem); text-transform: none; letter-spacing: 0; }
+#toasts .mx-toast-text { color: #bcabc6; font-size: max(10px, 0.78rem); margin-top: 0; }
+#toasts .mx-toast-timer { height: 2px; }

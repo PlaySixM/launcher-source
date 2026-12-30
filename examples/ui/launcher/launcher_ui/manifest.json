@@ -1,0 +1,7 @@
+{
+  "id": "launcher",
+  "version": "0.1.0",
+  "title": "SixM Launcher",
+  "entry": "index.html",
+  "permissions": ["app.call:launcher.*", "app.events:launcher.*", "ui.focus"]
+}

@@ -1,0 +1,38 @@
+/* Bank: re-themed through the kit's tokens (this is all it takes to brand a resource). */
+:root { --mx-accent: #1fcf8f; --mx-accent-ink: #04140d;
+        --mx-accent-soft: rgba(31, 207, 143, 0.13); --mx-accent-line: rgba(31, 207, 143, 0.55); }
+
+.bank { display: grid; grid-template-columns: 340px 1fr; }
+.side { padding: var(--mx-pad); display: flex; flex-direction: column; gap: 10px; border-right: 1px solid var(--mx-line); }
+.balance { position: relative; padding: 12px 14px 10px; background: var(--mx-surface-2); border: 1px solid var(--mx-line);
+  border-left: 3px solid var(--mx-accent); }
+.big { font-stretch: 75%; font-size: 36px; font-weight: 700; line-height: 1.1; margin: 4px 0 10px; overflow-wrap: anywhere; }
+.balance-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px solid var(--mx-line); }
+.balance-foot .mx-money { color: var(--mx-good); font-size: 14px; }
+.form { display: flex; flex-direction: column; gap: 8px; }
+.quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.payees { margin-top: auto; display: grid; gap: 6px; padding-top: 4px; }
+.payees .mx-row { min-height: 34px; padding: 4px 8px; }
+.payees .mx-row-icon { width: 24px; height: 24px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+.activity { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.flow { margin-left: auto; display: flex; gap: 10px; }
+.tx { list-style: none; margin: 0; padding: 0 var(--mx-pad) var(--mx-pad); flex: 1; }
+.tx .mx-row { min-height: 42px; }
+.tx .in .mx-row-icon { color: var(--mx-good); background: var(--mx-good-soft); }
+.tx .out .mx-row-icon { color: var(--mx-text-2); }
+.tx .amount { font-size: 13px; font-weight: 600; }
+.tx .in .amount { color: var(--mx-good); }
+
+/* Short panels: smaller balance; narrow panels: one scrolling column. */
+@media (max-height: 520px) {
+  .payees { display: none; }
+  .big { font-size: 24px; margin-bottom: 6px; }
+  .side { gap: 8px; }
+}
+@media (max-width: 760px) {
+  .bank { display: block; overflow-y: auto; }
+  .side { border-right: 0; border-bottom: 1px solid var(--mx-line); overflow: visible; }
+  .tx { overflow: visible; }
+}

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>HUD</title>
+  <link rel="stylesheet" href="kit/kit.css">
+  <link rel="stylesheet" href="hud.css">
+  <script src="/_msix/msix-ui.js"></script>
+  <script src="kit/kit.js"></script>
+  <script src="kit/icons.js"></script>
+  <script src="common.js"></script>
+  <script src="state.js"></script>
+  <script src="online-state.js"></script>
+  <script src="app.js" defer></script>
+  <script src="online.js" defer></script>
+  <script src="mp-panel.js" defer></script>
+</head>
+<body>
+  <!-- Read-only overlay: the view never takes input. Everything sits in one column at the top right,
+       clear of the game's minimap (bottom left); the vehicle block is bottom right. Every block except
+       the status line is optional: the server enables modules, and a block appears once its data
+       arrives (see docs/ui/UI_KIT.md, "HUD fields"). -->
+  <div class="stack">
+    <div class="session" id="session" hidden>
+      <span class="dot" aria-hidden="true"></span>
+      <span class="session-main">
+        <span class="session-state" id="session-state">Connecting</span>
+        <span class="session-server" id="session-server">SixM</span>
+      </span>
+      <span class="session-ping" id="session-ping">— ms</span>
+      <span class="session-players" id="session-players" hidden></span>
+      <span class="session-message" id="session-message" hidden></span>
+    </div>
+
+    <div class="wallet" id="wallet" hidden>
+      <div class="cash"><span class="delta" id="delta"></span><span class="mx-money" id="cash">$0</span></div>
+      <div class="bank"><span class="tag">Bank</span><span class="mx-money" id="bank">$0</span></div>
+    </div>
+    <div class="job" hidden><span data-icon="briefcase"></span><span id="job"></span></div>
+
+    <div class="vitals" id="vitals" hidden>
+      <div class="bars" id="bars"></div>
+    </div>
+    <div class="needs" id="needs"></div>
+
+    <div class="location" id="location" hidden>
+      <span class="heading" id="heading"></span>
+      <span class="street-col"><span class="street" id="street"></span><span class="clock" id="time"></span></span>
+    </div>
+  </div>
+
+  <!-- Bottom right: the weapon box (online.js adds it) above the vehicle block. SixM Online's
+       other blocks (rank under the column, objective, race, results, kill feed, menu) are added by
+       online.js; each stays hidden until its data arrives. -->
+  <div class="br">
+  <div class="vehicle" id="vehicle" hidden>
+    <div class="speed"><span class="mx-num" id="speed">0</span><span class="unit" id="speed-unit">KM/H</span></div>
+    <div class="veh-row">
+      <span class="gear" id="gear">N</span>
+      <span class="fuel"><span data-icon="fuel"></span><span class="bar"><span id="fuel-fill"></span></span></span>
+      <span class="belt" id="belt" title="Seatbelt">BELT</span>
+    </div>
+  </div>
+  </div>
+</body>
+</html>

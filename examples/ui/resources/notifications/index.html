@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Notifications</title>
+  <link rel="stylesheet" href="kit/kit.css">
+  <link rel="stylesheet" href="notifications.css">
+  <script src="/_msix/msix-ui.js"></script>
+  <script src="kit/kit.js"></script>
+  <script src="kit/icons.js"></script>
+  <script src="common.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div id="toasts" aria-live="polite"></div>
+  <div id="scrim" class="mx-scrim" hidden>
+    <div class="mx-dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title" aria-describedby="dlg-text" data-mx-modal>
+      <div class="mx-dialog-body">
+        <div class="mx-dialog-icon" data-icon="info"></div>
+        <div><h2 class="mx-dialog-title" id="dlg-title"></h2><p class="mx-dialog-text" id="dlg-text"></p></div>
+      </div>
+      <div class="mx-dialog-error" id="dlg-error" role="alert"></div>
+      <div class="mx-dialog-actions">
+        <div class="mx-hints dlg-hints" id="dlg-hints"></div>
+        <div class="buttons" id="dlg-buttons"></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

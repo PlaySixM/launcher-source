@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>SixM Player List</title>
+  <link rel="stylesheet" href="players.css">
+  <script src="/_msix/msix-ui.js"></script>
+  <script src="signal.js"></script>
+  <script src="players.js" defer></script>
+</head>
+<body>
+  <!-- Z shows this for 4 s (the game closes it); a HUD view: no focus, the game keeps the controls. -->
+  <main class="pl" id="panel" aria-label="Players on this server">
+    <header class="pl-head">
+      <span class="pl-server" id="server">SIXM ONLINE</span>
+      <span class="pl-count" id="count"></span>
+    </header>
+    <div class="pl-group">PLAYERS</div>
+    <ol class="pl-rows" id="rows"></ol>
+    <p class="pl-empty" id="empty" hidden>Waiting for the server…</p>
+  </main>
+</body>
+</html>

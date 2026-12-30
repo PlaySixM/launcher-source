@@ -1,0 +1,7 @@
+{
+  "id": "bank",
+  "version": "1.0.0",
+  "title": "Bank",
+  "entry": "index.html",
+  "permissions": ["app.call:bank.*", "app.events:wallet.changed", "app.call:demo.selftest"]
+}

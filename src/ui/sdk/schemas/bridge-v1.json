@@ -1,0 +1,210 @@
+{
+  "title": "MSix UI bridge protocol, version 1: machine-readable reference",
+  "description": "Every message type, built-in method, error code and permission of the bridge between a UI page and the native host. Human-readable form: docs/ui/BRIDGE_PROTOCOL.md. Schemas use the JSON Schema subset msix_ui validates with (type, enum, const, properties, required, additionalProperties, items, minItems, maxItems, minLength, maxLength, minimum, maximum, exclusiveMinimum, exclusiveMaximum); character-set rules that need a regular expression are given as text in `rules`. A unit test compiles every schema here and checks every example and counter-example (src/ui/tests/unit_sdk_schema_tests.cpp).",
+  "protocol": 1,
+  "messages": {
+    "request": {
+      "direction": "page_to_host",
+      "rules": ["id: 1-64 characters of [A-Za-z0-9_.:-], unique among the page's pending requests", "method: dotted segments of [A-Za-z0-9_-], at most 96 characters", "params: validated against the method's own schema; methods without one accept only absent, null or {}"],
+      "schema": {
+        "type": "object", "required": ["v", "type", "id", "method"], "additionalProperties": false,
+        "properties": {
+          "v": { "const": 1 }, "type": { "const": "request" },
+          "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "method": { "type": "string", "minLength": 1, "maxLength": 96 },
+          "params": {}
+        }
+      },
+      "examples": [
+        { "v": 1, "type": "request", "id": "r17", "method": "bank.transfer", "params": { "to": "p-1041", "amount": 250 } },
+        { "v": 1, "type": "request", "id": "r1", "method": "ui.info" }
+      ],
+      "counterexamples": [
+        { "v": 2, "type": "request", "id": "r1", "method": "ui.info" },
+        { "v": 1, "type": "request", "id": "", "method": "ui.info" },
+        { "v": 1, "type": "request", "id": "r1", "method": "ui.info", "extra": true }
+      ]
+    },
+    "pong": {
+      "direction": "page_to_host",
+      "rules": ["Sent by the host's bootstrap script, not by pages"],
+      "schema": {
+        "type": "object", "required": ["v", "type", "seq"], "additionalProperties": false,
+        "properties": { "v": { "const": 1 }, "type": { "const": "pong" }, "seq": { "type": "integer", "minimum": 0 } }
+      },
+      "examples": [{ "v": 1, "type": "pong", "seq": 42 }],
+      "counterexamples": [{ "v": 1, "type": "pong" }]
+    },
+    "response_ok": {
+      "direction": "host_to_page",
+      "schema": {
+        "type": "object", "required": ["v", "type", "id", "ok", "result"],
+        "properties": { "v": { "const": 1 }, "type": { "const": "response" }, "id": { "type": "string", "minLength": 1, "maxLength": 64 }, "ok": { "const": true }, "result": {} }
+      },
+      "examples": [{ "v": 1, "type": "response", "id": "r17", "ok": true, "result": { "bank": 41650, "to": "Sam Okafor" } }],
+      "counterexamples": [{ "v": 1, "type": "response", "id": "r17", "ok": false, "result": 1 }]
+    },
+    "response_error": {
+      "direction": "host_to_page",
+      "rules": ["error.code: a bridge code (errors.bridge) or an application code matching [a-z][a-z0-9_-]{0,47}"],
+      "schema": {
+        "type": "object", "required": ["v", "type", "id", "ok", "error"],
+        "properties": {
+          "v": { "const": 1 }, "type": { "const": "response" }, "id": { "type": "string", "minLength": 1, "maxLength": 64 }, "ok": { "const": false },
+          "error": {
+            "type": "object", "required": ["code", "message"],
+            "properties": { "code": { "type": "string", "minLength": 1, "maxLength": 48 }, "message": { "type": "string" }, "details": {} }
+          }
+        }
+      },
+      "examples": [
+        { "v": 1, "type": "response", "id": "r18", "ok": false, "error": { "code": "insufficient_funds", "message": "not enough money in the account", "details": { "bank": 120 } } },
+        { "v": 1, "type": "response", "id": "r19", "ok": false, "error": { "code": "invalid_params", "message": "must be >= 1", "details": { "path": "/amount", "reason": "must be >= 1" } } }
+      ],
+      "counterexamples": [{ "v": 1, "type": "response", "id": "r18", "ok": false, "error": { "message": "no code" } }]
+    },
+    "event": {
+      "direction": "host_to_page",
+      "rules": ["Delivered only to pages subscribed with ui.subscribe and still allowed to receive it; never replayed"],
+      "schema": {
+        "type": "object", "required": ["v", "type", "source", "event"],
+        "properties": { "v": { "const": 1 }, "type": { "const": "event" }, "source": { "enum": ["app", "script"] }, "event": { "type": "string", "minLength": 1, "maxLength": 96 }, "data": {} }
+      },
+      "examples": [
+        { "v": 1, "type": "event", "source": "app", "event": "wallet.changed", "data": { "cash": 2400, "bank": 41650 } },
+        { "v": 1, "type": "event", "source": "script", "event": "gameplay.character.selected", "data": { "v": 1, "character_id": "5d0c1a7e-0000-4000-8000-00000000c001" } }
+      ],
+      "counterexamples": [{ "v": 1, "type": "event", "source": "server", "event": "x" }]
+    },
+    "protocol_error": {
+      "direction": "host_to_page",
+      "rules": ["Throttled to one per 250 ms per view"],
+      "schema": {
+        "type": "object", "required": ["v", "type", "error"],
+        "properties": {
+          "v": { "const": 1 }, "type": { "const": "protocol_error" },
+          "error": { "type": "object", "required": ["code", "message"], "properties": { "code": { "type": "string" }, "message": { "type": "string" }, "details": {} } }
+        }
+      },
+      "examples": [{ "v": 1, "type": "protocol_error", "error": { "code": "rate_limited", "message": "message rate limit exceeded" } }],
+      "counterexamples": [{ "v": 1, "type": "protocol_error" }]
+    },
+    "ping": {
+      "direction": "host_to_page",
+      "rules": ["Every 2 s to ready views; no pong for 10 s means the page is hung and is recreated"],
+      "schema": {
+        "type": "object", "required": ["v", "type", "seq"],
+        "properties": { "v": { "const": 1 }, "type": { "const": "ping" }, "seq": { "type": "integer", "minimum": 0 } }
+      },
+      "examples": [{ "v": 1, "type": "ping", "seq": 12 }],
+      "counterexamples": [{ "v": 1, "type": "ping", "seq": -1 }]
+    }
+  },
+  "methods": {
+    "ui.subscribe": {
+      "sdk": "msix.on(event, handler) / msix.script.on(event, handler)",
+      "permission": "app.events:<event> (source app) or script.events:<event> (source script)",
+      "params": { "type": "object", "required": ["event"], "additionalProperties": false, "properties": { "event": { "type": "string", "minLength": 1, "maxLength": 96 }, "source": { "enum": ["app", "script"] } } },
+      "result": { "type": "object", "required": ["event", "source", "subscribed"], "properties": { "event": { "type": "string" }, "source": { "enum": ["app", "script"] }, "subscribed": { "const": true } } },
+      "examples": [{ "params": { "event": "wallet.changed", "source": "app" }, "result": { "event": "wallet.changed", "source": "app", "subscribed": true } }]
+    },
+    "ui.unsubscribe": {
+      "sdk": "calling the function msix.on returned",
+      "permission": "none",
+      "params": { "type": "object", "required": ["event"], "additionalProperties": false, "properties": { "event": { "type": "string", "minLength": 1, "maxLength": 96 }, "source": { "enum": ["app", "script"] } } },
+      "result": { "type": "object", "required": ["event", "source", "subscribed"], "properties": { "event": { "type": "string" }, "source": { "enum": ["app", "script"] }, "subscribed": { "const": false } } },
+      "examples": [{ "params": { "event": "wallet.changed" }, "result": { "event": "wallet.changed", "source": "app", "subscribed": false } }]
+    },
+    "ui.info": {
+      "sdk": "msix.info()",
+      "permission": "none",
+      "params": { "type": "null" },
+      "result": {
+        "type": "object", "required": ["resource", "view", "protocol", "permissions"],
+        "properties": { "resource": { "type": "string" }, "view": { "type": "string" }, "protocol": { "const": 1 }, "permissions": { "type": "array", "items": { "type": "string" } } }
+      },
+      "examples": [{ "params": null, "result": { "resource": "bank", "view": "main", "protocol": 1, "permissions": ["app.call:bank.*", "app.events:wallet.changed"] } }]
+    },
+    "ui.close": {
+      "sdk": "msix.ui.close()",
+      "permission": "none (a page may always close itself)",
+      "params": { "type": "null" },
+      "result": { "type": "null" },
+      "examples": [{ "params": null, "result": null }]
+    },
+    "ui.open": {
+      "sdk": "msix.ui.open(view, params)",
+      "permission": "ui.open:<view>",
+      "rules": ["Opens another view of the same resource in the same partition, only if the host application agrees"],
+      "params": { "type": "object", "required": ["view"], "additionalProperties": false, "properties": { "view": { "type": "string", "minLength": 1, "maxLength": 96 }, "params": {} } },
+      "result": { "type": "object", "required": ["view"], "properties": { "view": { "type": "integer", "minimum": 1 } } },
+      "examples": [{ "params": { "view": "details", "params": { "id": 7 } }, "result": { "view": 4 } }]
+    },
+    "ui.focus": {
+      "sdk": "msix.ui.focus()",
+      "permission": "ui.focus",
+      "rules": ["Refused with `unavailable` unless the view is ready, visible and accepts input; retry briefly after start-up"],
+      "params": { "type": "null" },
+      "result": { "type": "null" },
+      "examples": [{ "params": null, "result": null }]
+    },
+    "script.call": {
+      "sdk": "msix.script.call(fn, ...args)",
+      "permission": "script.call:<function>",
+      "params": { "type": "object", "required": ["function"], "additionalProperties": false, "properties": { "function": { "type": "string", "minLength": 1, "maxLength": 96 }, "args": { "type": "array", "maxItems": 64 } } },
+      "result": {},
+      "examples": [{ "params": { "function": "jobs.join", "args": ["mechanic"] }, "result": { "job": "mechanic" } }]
+    }
+  },
+  "errors": {
+    "bridge": {
+      "bad_message": "Not JSON, not an object, unexpected members, bad id or method name, non-string or invalid-UTF-16 message",
+      "unsupported_version": "v is not 1",
+      "too_large": "Message over max_message_bytes (64 KiB), or a response over max_outbound_bytes (1 MiB)",
+      "rate_limited": "Token bucket empty (200 messages/s, burst 400)",
+      "too_many_pending": "More than 64 unanswered requests, or too many subscriptions (128)",
+      "duplicate_id": "id equals a pending request's id",
+      "unknown_method": "No such method",
+      "permission_denied": "The resource lacks the permission",
+      "invalid_params": "Schema validation failed; details = {path, reason}",
+      "timeout": "The handler did not answer in time (10 s default, 60 s max)",
+      "handler_failed": "The handler threw, dropped the responder, or used an invalid error code",
+      "unavailable": "No scripting runtime, the host refused ui.open, or focus was not possible",
+      "view_reset": "The page was replaced while the request was pending"
+    },
+    "sdk": {
+      "not_hosted": "The page is not inside a host (use msix.dev.mock)",
+      "aborted": "The request's AbortSignal fired",
+      "timeout": "The SDK's own 15 s guard",
+      "invalid_argument": "Bad method or event name, detected locally",
+      "invalid_state": "msix.dev.* used inside a host"
+    },
+    "application": "Any other code matching [a-z][a-z0-9_-]{0,47}, chosen by the server or the scripting runtime (insufficient_funds, invalid-argument, ...). Read error.message for the human text."
+  },
+  "permissions": {
+    "app.call:<method>": "Call an application method; namespaces allowed (app.call:bank.*)",
+    "app.events:<event>": "Receive an application event",
+    "script.call:<function>": "Call a scripting-runtime function",
+    "script.events:<event>": "Receive a scripting-runtime event (gameplay.* events arrive here)",
+    "ui.open:<view>": "Ask for another view of the same resource",
+    "ui.focus": "Take keyboard focus",
+    "net.connect:<origin>": "Network access to one exact origin; also needs the application's allow-list. Expect it to be refused.",
+    "content.inline-scripts": "Relax the page's CSP to allow inline scripts (refused by default)",
+    "content.eval": "Relax the page's CSP to allow eval (refused by default)"
+  },
+  "manifest": {
+    "rules": ["id: 1-40 characters of [a-z0-9-], no leading or trailing '-', no '--'; the page runs at https://<id>.invalid/", "entry: relative path inside the resource, no '..' (default index.html)", "permissions: grants requested; the server owner's policy decides", "whole-capability grants such as app.call:* are refused by default"],
+    "schema": {
+      "type": "object", "required": ["id"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "version": { "type": "string", "maxLength": 32 },
+        "title": { "type": "string", "maxLength": 128 },
+        "entry": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "permissions": { "type": "array", "maxItems": 128, "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "examples": [{ "id": "dealership", "version": "1.0.0", "title": "Vehicle dealership", "entry": "index.html", "permissions": ["app.call:dealership.*", "app.events:wallet.changed"] }],
+    "counterexamples": [{ "entry": "index.html" }]
+  }
+}

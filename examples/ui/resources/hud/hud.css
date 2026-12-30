@@ -1,0 +1,284 @@
+/* HUD: sizes in rem, and the root size follows the window height, so the HUD keeps its
+   proportions from 1280x720 to 4K and on ultrawide or 4:3 windows. Square edges, solid
+   backings and a hard shadow keep it readable over any scene. Everything stays out of the
+   bottom-left corner, where the game draws its minimap. */
+:root { font-size: clamp(11px, 1.6vh, 26px); }
+body { pointer-events: none; }
+.stack, .br { position: absolute; }
+.cash, .bank, .job, .location, .speed { text-shadow: 0 0.08rem 0 rgba(0, 0, 0, 0.9), 0 0 0.6rem rgba(0, 0, 0, 0.55); }
+
+/* ---- the top-right column --------------------------------------------------------------- */
+.stack { top: 1.4rem; right: 1.8rem; width: 17rem; display: grid; justify-items: end; gap: 0.35rem; }
+.stack > * { max-width: 100%; }
+
+/* ---- multiplayer status (core) ----------------------------------------------------------- */
+.session { --c: #f5b942; display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; column-gap: 0.45rem;
+  padding: 0.3rem 0.55rem 0.3rem 0.45rem; background: rgba(8, 9, 12, 0.8); border-left: 0.22rem solid var(--c);
+  font-family: var(--mx-font-display); font-stretch: 75%; font-weight: 700; color: #fff; }
+.session[data-state=connected] { --c: #4fd17f; }
+.session[data-state=disconnected] { --c: #9aa0ad; }
+.session[data-state=failed] { --c: #ff4d5e; }
+.session .dot { width: 0.55rem; height: 0.55rem; background: var(--c); }
+.session-main { display: grid; line-height: 1.05; min-width: 0; }
+.session-state { font-size: 0.95rem; letter-spacing: 0.05em; text-transform: uppercase; }
+.session-server { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.03em; color: rgba(255, 255, 255, 0.7);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.session-ping, .session-players { font-family: var(--mx-font-display); font-size: 0.85rem; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, 0.85); }
+.session-ping.stale { color: #ff9a5e; }
+.session-players { padding-left: 0.45rem; border-left: 1px solid rgba(255, 255, 255, 0.18); }
+.session-message { grid-column: 1 / -1; margin-top: 0.2rem; font-size: 0.8rem; font-weight: 600; line-height: 1.2;
+  letter-spacing: 0.02em; color: rgba(255, 255, 255, 0.85); }
+/* Compact once the player is in: the server and the latency, small. */
+.session.compact { grid-template-columns: auto 1fr auto auto; padding: 0.15rem 0.45rem 0.15rem 0.35rem; border-left-width: 0.16rem; background: rgba(8, 9, 12, 0.55); }
+.session.compact .session-state { display: none; }
+.session.compact .session-server { font-size: 0.72rem; }
+.session.compact .session-ping, .session.compact .session-players { font-size: 0.72rem; }
+/* With the menu module (SixM Online): once in, only the state colour and the ping stay. */
+.session.compact.minimal { grid-template-columns: auto auto; background: rgba(8, 9, 12, 0.45); }
+.session.compact.minimal .session-main, .session.compact.minimal .session-players { display: none; }
+
+/* ---- money and job (economy module) ------------------------------------------------------ */
+.wallet { display: grid; justify-items: end; gap: 0.15rem; }
+.wallet.cash-only .bank { display: none; }
+.cash { position: relative; display: flex; align-items: baseline; }
+.cash .mx-money { font-stretch: 75%; font-size: 2.6rem; font-weight: 700; line-height: 1; color: #6ee7a0; letter-spacing: 0.01em; }
+.bank { display: flex; align-items: center; gap: 0.45rem; }
+.bank .mx-money { font-stretch: 75%; font-size: 1.35rem; font-weight: 700; color: #fff; }
+.tag { font-family: var(--mx-font-display); font-stretch: 75%; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 0.05rem 0.35rem; color: #0b0c10; background: #fff; text-shadow: none; }
+.job { display: flex; align-items: center; gap: 0.35rem; padding: 0.2rem 0.5rem; background: rgba(8, 9, 12, 0.72);
+  border-left: 0.18rem solid var(--mx-accent); font-family: var(--mx-font-display); font-stretch: 75%; font-size: 0.9rem; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase; color: #fff; }
+.job .mx-icon { width: 0.95rem; height: 0.95rem; color: var(--mx-accent); }
+.delta { position: absolute; right: calc(100% + 0.6rem); top: 0.35rem; font-family: var(--mx-font-display); font-stretch: 75%;
+  font-size: 1.6rem; font-weight: 700; white-space: nowrap; opacity: 0; }
+.delta.show { animation: delta 2.4s ease-out forwards; }
+.delta.plus { color: #6ee7a0; } .delta.minus { color: #ff5a6a; }
+@keyframes delta { 0% { opacity: 0; transform: translateX(0.6rem); } 10% { opacity: 1; transform: none; } 75% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ---- health and armour (vitals module) ---------------------------------------------------- */
+.vitals { width: 13rem; }
+.bars { display: grid; gap: 0.25rem; }
+.stat { display: grid; grid-template-columns: 1.35rem 1fr 2.1rem; align-items: center; gap: 0.25rem; --c: #4fd17f; }
+.stat .ico { height: 1.35rem; display: grid; place-items: center; background: rgba(8, 9, 12, 0.78); color: var(--c); }
+.stat .ico .mx-icon { width: 0.95rem; height: 0.95rem; stroke-width: 2.2; }
+.stat .track { position: relative; height: 1.35rem; background: rgba(8, 9, 12, 0.78); border: 0.2rem solid rgba(8, 9, 12, 0.78); overflow: hidden; }
+.stat .fill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--c); transition: width 0.4s ease, background-color 0.3s; }
+.stat .value { height: 1.35rem; display: grid; place-items: center; background: rgba(8, 9, 12, 0.78); font-family: var(--mx-font-display);
+  font-stretch: 75%; font-size: 0.85rem; font-weight: 700; font-variant-numeric: tabular-nums; color: #fff; }
+.stat[data-kind=armor] { --c: #4aa8ff; }
+.stat.low { --c: #ff4d5e; }
+.stat.low .fill { animation: blink 1s steps(2, start) infinite; }
+/* Unknown (not received yet): a hatched empty track and a dash, never an empty "zero" bar. */
+.stat.unknown { --c: #6b7080; }
+.stat.unknown .track { background: repeating-linear-gradient(135deg, rgba(8, 9, 12, 0.78) 0 0.35rem, rgba(60, 64, 76, 0.78) 0.35rem 0.5rem); }
+.vitals.dead .stat[data-kind=health] .value { color: #ff4d5e; }
+@keyframes blink { 50% { opacity: 0.45; } }
+
+.needs { display: flex; gap: 0.3rem; }
+.need { position: relative; width: 2.1rem; height: 2.1rem; display: grid; place-items: center; background: rgba(8, 9, 12, 0.78); overflow: hidden; --c: #ffb020; }
+.need .level { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: var(--c); opacity: 0.85; transition: height 0.4s ease; }
+.need .mx-icon { position: relative; width: 1.1rem; height: 1.1rem; color: #fff; stroke-width: 2.2; filter: drop-shadow(0 0 0.1rem rgba(0, 0, 0, 0.9)); }
+.need[data-kind=thirst] { --c: #3fb7ff; }
+.need[data-kind=stamina] { --c: #d9dce6; }
+.need.low { --c: #ff4d5e; }
+.need.voice { width: auto; padding: 0 0.5rem; gap: 0.3rem; display: flex; align-items: center; font-family: var(--mx-font-display); font-stretch: 75%;
+  font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255, 255, 255, 0.7); }
+.need.voice .mx-icon { color: inherit; }
+.need.voice.talking { color: #6ee7a0; box-shadow: inset 0 -0.15rem 0 #6ee7a0; }
+
+/* ---- location (location module) ------------------------------------------------------------ */
+.location { display: flex; align-items: stretch; gap: 0.45rem; }
+.heading { display: grid; place-items: center; min-width: 2.1rem; padding: 0 0.3rem; background: var(--mx-accent); color: #fff; text-shadow: none;
+  font-family: var(--mx-font-display); font-stretch: 75%; font-size: 1.15rem; font-weight: 700; }
+.heading:empty { display: none; }
+.street-col { display: grid; align-content: center; justify-items: end; line-height: 1.05; min-width: 0; }
+.street { font-family: var(--mx-font-display); font-stretch: 75%; font-size: 1.1rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em;
+  color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.clock { font-family: var(--mx-font-display); font-size: 0.8rem; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, 0.72); }
+
+/* ---- vehicle, bottom right: only while the server sends a speed ------------------------- */
+.br { right: 1.8rem; bottom: 1.8rem; display: grid; justify-items: end; gap: 0.8rem; }
+.vehicle { display: grid; justify-items: end; gap: 0.35rem; }
+.speed { display: flex; align-items: baseline; gap: 0.4rem; }
+/* Speed, gear, fuel and belt in the SixM HUD's type and panels: Segoe UI Semibold, near-black violet, square. */
+.speed .mx-num { font-family: 'Segoe UI', sans-serif; font-size: 3.2rem; font-weight: 600; line-height: 0.95; color: #fff; }
+.unit { font-family: 'Segoe UI', sans-serif; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; color: #bcabc6; }
+.veh-row { display: flex; align-items: stretch; gap: 0.2rem; height: 1.5rem; }
+.veh-row > span { display: flex; align-items: center; background: rgba(17, 7, 24, 0.86); padding: 0 0.4rem; }
+.gear { font-family: 'Segoe UI', sans-serif; font-size: 0.95rem; font-weight: 600; color: #fff; min-width: 1.5rem; justify-content: center;
+  box-shadow: inset 0.14rem 0 0 #ff3d8b; }
+.fuel { gap: 0.4rem; color: #bcabc6; }
+.fuel .mx-icon { width: 0.9rem; height: 0.9rem; }
+.fuel .bar { position: relative; width: 6rem; height: 0.4rem; background: rgba(255, 255, 255, 0.14); }
+.fuel .bar span { position: absolute; inset: 0 auto 0 0; width: 0; background: #ff9a3d; transition: width 0.4s ease; }
+.fuel.low .bar span { background: #e5484d; }
+.belt { font-family: 'Segoe UI', sans-serif; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; color: #e5484d; }
+.belt.on { color: #5be38a; }
+.belt:not(.on) { animation: blink 1s steps(2, start) infinite; }
+
+/* ==== SixM Online (online.js) ================================================================
+   Same language as the rest: square, solid dark backings, thick bars, condensed bold caps. */
+.rank, .banner, .objective, .lobby, .race-box, .countdown, .result, .feed, .weapon, .warn, .menu {
+  font-family: var(--mx-font-display); font-stretch: 75%; font-weight: 700; color: #fff; }
+
+/* ---- rank: under the column ---------------------------------------------------------------- */
+.rank { position: relative; display: flex; align-items: stretch; width: 13rem; height: 1.6rem; }
+.rank-badge { display: grid; place-items: center; min-width: 2.3rem; padding: 0 0.35rem; background: #2f7dd6; color: #fff;
+  font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.rank-bar { position: relative; flex: 1; background: rgba(8, 9, 12, 0.78); border: 0.3rem solid rgba(8, 9, 12, 0.78); overflow: hidden; }
+.rank-bar .fill, .menu-rank-bar .fill { position: absolute; inset: 0 auto 0 0; width: 0; background: #2f7dd6; transition: width 0.45s ease-out; }
+.rank-bar .fill.instant { transition: none; }
+.rank.up .rank-badge { animation: flash 0.25s steps(2, start) 4; }
+.rp-gain { position: absolute; right: calc(100% + 0.5rem); top: 0.05rem; font-size: 1.15rem; color: #7fb8ff; white-space: nowrap; opacity: 0;
+  text-shadow: 0 0.08rem 0 rgba(0, 0, 0, 0.9); }
+.rp-gain.show { animation: delta 2.4s ease-out forwards; }
+@keyframes flash { 50% { background: #fff; color: #0b0c10; } }
+
+/* ---- rank-up banner, top centre ------------------------------------------------------------ */
+.banner { position: absolute; top: 7vh; left: 50%; transform: translateX(-50%); display: flex; align-items: stretch;
+  background: rgba(8, 9, 12, 0.86); border-bottom: 0.3rem solid #2f7dd6; animation: banner 3s linear forwards; }
+.banner-tag { display: grid; place-items: center; padding: 0 0.9rem; font-size: 1.4rem; letter-spacing: 0.12em; }
+.banner-num { display: grid; place-items: center; min-width: 3.4rem; padding: 0.15rem 0.7rem; background: #2f7dd6; font-size: 2.2rem; font-variant-numeric: tabular-nums; }
+@keyframes banner { 0% { opacity: 0; transform: translate(-50%, -0.6rem); } 8% { opacity: 1; transform: translate(-50%, 0); } 88% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ---- objective line, bottom centre above the subtitle area --------------------------------- */
+.objective { position: absolute; left: 50%; bottom: 15vh; transform: translateX(-50%); max-width: 46rem; display: flex; align-items: stretch; gap: 0;
+  text-shadow: 0 0.08rem 0 rgba(0, 0, 0, 0.95), 0 0 0.5rem rgba(0, 0, 0, 0.6); }
+.objective-text { padding: 0.15rem 0.6rem; font-size: 1.2rem; font-weight: 600; letter-spacing: 0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: rgba(8, 9, 12, 0.55); border-left: 0.25rem solid #f5b942; }
+.objective-dist { display: grid; place-items: center; padding: 0 0.5rem; background: #f5b942; color: #0b0c10; text-shadow: none; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+
+/* ---- races: lobby and race box on the right, countdown and results in the centre ----------- */
+.side { position: absolute; right: 1.8rem; top: 40vh; display: grid; justify-items: end; gap: 0.4rem; }
+.lobby { width: 15rem; background: rgba(8, 9, 12, 0.82); border-top: 0.3rem solid #f5b942; padding-bottom: 0.25rem; }
+.lobby-head { display: flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.5rem; }
+.lobby-head .tag { background: #f5b942; }
+.lobby-name { font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lobby-row { display: flex; justify-content: space-between; padding: 0.1rem 0.5rem; font-size: 0.95rem; }
+.lobby-key, .rb-key { text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255, 255, 255, 0.65); }
+.lobby-val { font-variant-numeric: tabular-nums; }
+.race-box { display: grid; gap: 0.2rem; width: 13rem; }
+.rb-tag { justify-self: end; padding: 0.05rem 0.45rem; background: #f5b942; color: #0b0c10; font-size: 0.8rem; letter-spacing: 0.12em; }
+.rb-row { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0.15rem 0.55rem; background: rgba(8, 9, 12, 0.78); font-size: 0.85rem; }
+.rb-val { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.rb-row.big .rb-val { font-size: 2.1rem; line-height: 1; }
+.countdown { position: absolute; left: 50%; top: 30vh; transform: translateX(-50%); min-width: 7rem; padding: 0.1rem 1.2rem; text-align: center;
+  background: rgba(8, 9, 12, 0.8); border-bottom: 0.4rem solid #f5b942; font-size: 6rem; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.countdown.go { color: #6ee7a0; border-bottom-color: #6ee7a0; }
+.countdown.pop { animation: pop 0.25s ease-out; }
+@keyframes pop { from { transform: translateX(-50%) scale(1.25); opacity: 0.4; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
+.result { position: absolute; left: 50%; top: 16vh; transform: translateX(-50%); width: 19rem; background: rgba(8, 9, 12, 0.88); border-top: 0.4rem solid #f5b942; }
+.card-title { padding: 0.45rem 0.7rem 0.1rem; font-size: 1.3rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.card-place { padding: 0 0.7rem 0.3rem; font-size: 3rem; line-height: 1; color: #f5b942; font-variant-numeric: tabular-nums; }
+.card-rows { display: grid; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.card-row { display: flex; justify-content: space-between; padding: 0.3rem 0.7rem; font-size: 1.1rem; }
+.card-row > span:first-child { text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255, 255, 255, 0.65); font-size: 0.95rem; }
+.card-row + .card-row { border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.card-row .v { font-variant-numeric: tabular-nums; }
+.card-row .v.cash { color: #6ee7a0; } .card-row .v.rp { color: #7fb8ff; }
+
+/* ---- combat: kill feed left of the column, weapon box above the vehicle, warnings ---------- */
+.feed { position: absolute; top: 1.4rem; right: calc(1.8rem + 17rem + 1rem); display: grid; justify-items: end; gap: 0.2rem; max-width: 26rem; }
+.kill { display: flex; align-items: center; gap: 0.4rem; padding: 0.15rem 0.5rem; background: rgba(8, 9, 12, 0.72); font-size: 0.95rem; white-space: nowrap; }
+.kill .who { overflow: hidden; text-overflow: ellipsis; max-width: 10rem; }
+.kill .victim { color: #ff8a95; }
+.kill .wpn { padding: 0 0.3rem; background: rgba(255, 255, 255, 0.14); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255, 255, 255, 0.85); }
+.weapon { display: flex; align-items: stretch; height: 1.9rem; }
+.weapon > span { display: flex; align-items: center; padding: 0 0.55rem; background: rgba(8, 9, 12, 0.78); }
+.wp-name { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.95rem; border-left: 0.25rem solid #f5b942; }
+.wp-ammo { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.wp-ammo.empty { color: #ff4d5e; }
+.weapon > .wp-lock { background: #f5b942; color: #0b0c10; font-size: 0.9rem; letter-spacing: 0.1em; }
+.weapon > .wp-lock[data-state=locked] { background: #ff4d5e; color: #fff; }
+.warnings { position: absolute; left: 50%; bottom: 26vh; transform: translateX(-50%); display: grid; justify-items: center; gap: 0.35rem; }
+.warn { display: flex; align-items: baseline; gap: 0.6rem; padding: 0.15rem 0.9rem; background: #f5b942; color: #0b0c10; font-size: 1.8rem; letter-spacing: 0.14em; }
+.warn-by { font-size: 0.9rem; letter-spacing: 0.04em; }
+.warn-by:empty { display: none; }
+.warn.lock { animation: blink 0.8s steps(2, start) infinite; }
+.warn.lock[data-state=locked], .warn.missile { background: #ff4d5e; color: #fff; animation: blink 0.35s steps(2, start) infinite; }
+
+/* ---- notifications (online.notify): left, above the minimap ------------------------------- */
+.toasts { position: absolute; left: 1.8rem; bottom: 32vh; display: grid; gap: 0.3rem; width: 21rem; font-family: var(--mx-font-display); }
+.toast { padding: 0.4rem 0.65rem; background: rgba(8, 9, 12, 0.86); border-left: 0.3rem solid #2f7dd6; color: #fff; font-size: 1rem; font-weight: 600; line-height: 1.25;
+  animation: toast 0.2s ease-out; overflow-wrap: anywhere; }
+@keyframes toast { from { opacity: 0; transform: translateX(-0.6rem); } to { opacity: 1; transform: none; } }
+
+/* ---- interaction menu, top left (the minimap is bottom left) -------------------------------- */
+.menu { position: absolute; left: 1.8rem; top: 1.4rem; width: 22rem; pointer-events: auto; background: rgba(8, 9, 12, 0.9); font-weight: 600; }
+.menu-head { display: flex; align-items: center; justify-content: space-between; padding: 0.45rem 0.65rem; background: #2f7dd6; }
+.menu-title { font-size: 1.35rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.menu-key { padding: 0 0.4rem; background: rgba(8, 9, 12, 0.85); font-size: 0.85rem; }
+.menu-tabs { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 0.2rem solid rgba(255, 255, 255, 0.1); }
+.menu-tab { all: unset; cursor: pointer; padding: 0.4rem 0.2rem; text-align: center; font-family: var(--mx-font-display); font-stretch: 75%; font-weight: 700;
+  font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255, 255, 255, 0.7); border-bottom: 0.2rem solid transparent; margin-bottom: -0.2rem; }
+.menu-tab.on { color: #fff; border-bottom-color: #2f7dd6; background: rgba(255, 255, 255, 0.06); }
+.menu-tab.off { color: rgba(255, 255, 255, 0.25); cursor: default; }
+.menu-body { display: grid; padding: 0.3rem 0; max-height: 55vh; overflow: auto; }
+.menu-name { padding: 0.3rem 0.65rem 0.4rem; font-size: 1.2rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+.menu-rank { display: flex; align-items: stretch; height: 1.7rem; margin: 0 0.65rem 0.35rem; }
+.menu-rank-bar { position: relative; flex: 1; background: rgba(255, 255, 255, 0.1); border: 0.3rem solid rgba(8, 9, 12, 0.9); }
+.menu-sub { padding: 0.5rem 0.65rem 0.15rem; font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: #7fb8ff; }
+.kv { display: flex; justify-content: space-between; gap: 0.8rem; padding: 0.22rem 0.65rem; font-size: 0.95rem; }
+.kv .k { color: rgba(255, 255, 255, 0.65); }
+.kv .v { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+.kv.cash .v { color: #6ee7a0; }
+.menu-note { padding: 0.35rem 0.65rem; font-size: 0.85rem; color: rgba(255, 255, 255, 0.55); }
+.menu-item { display: flex; align-items: center; gap: 0.6rem; padding: 0.35rem 0.65rem; }
+.menu-item + .menu-item { border-top: 1px solid rgba(255, 255, 255, 0.07); }
+.menu-item.joined { box-shadow: inset 0.25rem 0 0 #6ee7a0; }
+.mi-main { flex: 1; display: grid; min-width: 0; }
+.mi-name { font-size: 1.05rem; font-weight: 700; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mi-meta { font-size: 0.8rem; color: rgba(255, 255, 255, 0.6); }
+.mi-err { font-size: 0.8rem; color: #ff8a95; }
+.menu-act, .menu-toggle { all: unset; cursor: pointer; font-family: var(--mx-font-display); font-stretch: 75%; font-weight: 700; }
+.menu-act { min-width: 4rem; padding: 0.3rem 0.5rem; text-align: center; background: #2f7dd6; font-size: 0.9rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.menu-act.leave { background: rgba(255, 255, 255, 0.14); }
+.menu-act:disabled { background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.35); cursor: default; }
+.menu-toggle { display: flex; justify-content: space-between; align-items: center; padding: 0.3rem 0.65rem; font-size: 0.95rem; }
+.menu-toggle .sw { min-width: 2.6rem; padding: 0.05rem 0.3rem; text-align: center; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.12); color: rgba(255, 255, 255, 0.6); }
+.menu-toggle .sw.on { background: #6ee7a0; color: #0b0c10; }
+.menu-act:focus-visible, .menu-toggle:focus-visible, .menu-act:focus, .menu-toggle:focus { outline: 0.15rem solid #fff; outline-offset: -0.15rem; }
+.menu-toggle:focus { background: rgba(255, 255, 255, 0.08); }
+.menu-foot { display: flex; gap: 0.8rem; padding: 0.35rem 0.65rem; border-top: 1px solid rgba(255, 255, 255, 0.1); font-size: 0.72rem; letter-spacing: 0.05em;
+  text-transform: uppercase; color: rgba(255, 255, 255, 0.5); }
+
+@media (prefers-reduced-motion: reduce) { .stat.low .fill, .belt:not(.on) { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .warn.lock, .warn.lock[data-state=locked], .warn.missile, .rank.up .rank-badge, .countdown.pop, .toast { animation: none; }
+  .banner { animation: none; }
+}
+
+/* ---- SixM Online status card (public alpha): the game draws health, money and the map; the overlay keeps only
+   the session status. A flat, thin-bordered card that reads over any scene without looking like a roleplay HUD. */
+.session { border-left-width: 0.16rem; border-radius: 0.2rem; background: rgba(12, 13, 17, 0.72);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 0.3rem 1.2rem rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(6px) saturate(1.1); padding: 0.32rem 0.6rem 0.32rem 0.5rem; }
+.session .dot { width: 0.45rem; height: 0.45rem; border-radius: 50%; }
+.session[data-state=connected] .dot { animation: sixm-live 2.4s ease-in-out infinite; }
+@keyframes sixm-live { 50% { opacity: 0.45; } }
+.session-state { font-size: 0.82rem; letter-spacing: 0.08em; }
+.session-server { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.02em; color: rgba(255, 255, 255, 0.62); }
+.session-ping, .session-players { font-size: 0.78rem; font-weight: 600; color: rgba(255, 255, 255, 0.78); }
+.session-players { border-left-color: rgba(255, 255, 255, 0.12); }
+.session-message { font-weight: 500; color: rgba(255, 255, 255, 0.78); }
+.session.compact, .session.compact.minimal { background: rgba(12, 13, 17, 0.55); }
+@media (prefers-reduced-motion: reduce) { .session[data-state=connected] .dot { animation: none; } }
+
+/* SixM Online multiplayer panel, beside the game's minimap (bottom left), in the game's own style. */
+.mp-panel { position: absolute; left: calc(18vw + 1.2rem); bottom: 2.2vh; display: grid; gap: 0.1rem; font-family: var(--mx-font-display);
+  font-stretch: 75%; color: #fff; text-shadow: 0 0.08rem 0 rgba(0,0,0,0.9), 0 0 0.6rem rgba(0,0,0,0.55); pointer-events: none; }
+.mp-time { font-size: 1.9rem; font-weight: 800; line-height: 1; }
+.mp-sub { display: flex; gap: 0.5rem; font-size: 0.85rem; font-weight: 600; color: rgba(255,255,255,0.85); }
+.mp-ping.good { color: #6ee7a0; } .mp-ping.ok { color: #f5d062; } .mp-ping.bad { color: #ff6b6b; }
+.mp-cash { margin-top: 0.3rem; font-size: 1.7rem; font-weight: 800; color: #6ee7a0; }
+.mp-voice { width: 1rem; height: 1.3rem; margin-bottom: 0.2rem; background: #fff; mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v7a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1A7 7 0 0 0 19 12z"/></svg>') center/contain no-repeat; }
+.mp-voice { opacity: 0.45; transition: opacity 0.1s, background-color 0.1s; }
+.mp-voice.hearing { opacity: 0.8; }
+.mp-voice.talking { opacity: 1; background: #6ee7a0; }
+.mp-voice.muted { opacity: 0.85; background: #ff6b6b; }
+.session.mp-hidden { display: none; }
+.mp-pop { margin-left: 0.6rem; font-size: 1.2rem; color: #6ee7a0; }
+.mp-pop.go { animation: mp-pop 3.5s ease-out forwards; }
+@keyframes mp-pop { 0% { opacity: 0; transform: translateY(0.4rem); } 10% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-0.4rem); } }

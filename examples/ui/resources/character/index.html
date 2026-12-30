@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Characters</title>
+  <link rel="stylesheet" href="kit/kit.css">
+  <link rel="stylesheet" href="character.css">
+  <script src="/_msix/msix-ui.js"></script>
+  <script src="kit/kit.js"></script>
+  <script src="kit/icons.js"></script>
+  <script src="common.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="mx-window">
+    <header class="mx-header">
+      <div class="mx-brand" data-icon="users"></div>
+      <div class="mx-heading"><h1 class="mx-title" id="title">Characters</h1><span class="mx-subtitle" id="step">Choose a character</span></div>
+      <div class="mx-header-end">
+        <span class="mx-chip warn" title="Synthetic data from the demo's mock server">Mock data</span>
+        <span class="mx-chip" title="Character slots"><span data-icon="user"></span><span id="slots">0 / 3</span></span>
+      </div>
+    </header>
+    <main class="mx-body chars">
+      <div class="stage">
+        <div class="stage-glow"></div>
+        <svg id="avatar" viewBox="0 0 200 360" role="img" aria-label="Character preview"></svg>
+        <div class="plate"><span class="mx-overline" id="preview-tag">Preview</span><div class="name" id="preview-name">—</div></div>
+      </div>
+
+      <section id="select-view" class="pane">
+        <div class="pane-head"><span class="mx-overline">Your characters</span><span class="mx-faint mx-small">Play as one, change their look or retire them.</span></div>
+        <div id="character-list" class="mx-list cards mx-scroll"></div>
+        <button class="mx-btn lg block new" id="new-character" data-icon="user-plus">New character</button>
+      </section>
+
+      <section id="edit-view" class="pane" hidden>
+        <div id="identity" class="identity">
+          <div class="mx-field"><label class="mx-label" for="first">First name</label><input class="mx-input" id="first" maxlength="20" autocomplete="off" placeholder="First"></div>
+          <div class="mx-field"><label class="mx-label" for="last">Last name</label><input class="mx-input" id="last" maxlength="20" autocomplete="off" placeholder="Last"></div>
+        </div>
+        <div class="editor">
+          <nav class="mx-rail" id="tabs" role="tablist" aria-label="Appearance"></nav>
+          <div id="tab-body" class="tab-body mx-scroll"></div>
+        </div>
+        <div class="actions">
+          <button class="mx-btn ghost" id="cancel" data-icon="arrow-left">Back</button>
+          <button class="mx-btn primary lg" id="save" data-icon="check">Create character</button>
+        </div>
+      </section>
+
+      <section id="jobs-view" class="pane" hidden>
+        <div class="pane-head"><span class="mx-overline">Starting job</span><span class="mx-faint mx-small">This list comes from the server's scripting runtime.</span></div>
+        <div id="job-list" class="mx-list cards mx-scroll"></div>
+        <button class="mx-btn lg block" id="jobs-done" data-icon="check">Done</button>
+      </section>
+    </main>
+    <footer class="mx-footer">
+      <div class="mx-status" id="status" role="status"></div>
+      <div id="hints"></div>
+    </footer>
+  </div>
+</body>
+</html>

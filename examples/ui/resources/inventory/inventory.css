@@ -1,0 +1,36 @@
+.weight { display: flex; align-items: center; gap: 8px; color: var(--mx-text-2); margin-right: 6px; }
+.weight .mx-meter { width: 140px; height: 8px; }
+.weight .mx-num { font-size: 13px; font-weight: 600; color: var(--mx-text); min-width: 86px; text-align: right; }
+.weight.heavy .mx-meter > span { background: var(--mx-warn); }
+.weight.full .mx-meter > span { background: var(--mx-bad); }
+
+.inv { display: grid; grid-template-columns: 150px 1fr 260px; }
+#filters { border-right: 1px solid var(--mx-line); }
+.grid-wrap { padding: var(--mx-pad); }
+.grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+@media (max-width: 900px) { .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.mx-slot { --c: var(--mx-text-2); }
+.mx-slot .item-icon { width: 34px; height: 34px; color: var(--c); stroke-width: 1.6; margin-bottom: 8px; }
+.mx-slot .hotkey { position: absolute; left: 0; top: 0; padding: 1px 5px; font-family: var(--mx-font-display); font-size: var(--mx-fs-xs);
+  font-weight: 700; color: var(--mx-accent-ink); background: var(--mx-accent); }
+.mx-slot .hotkey + .mx-slot-qty { left: 22px; }
+.mx-slot.empty .hotkey { background: rgba(255, 255, 255, 0.08); color: var(--mx-text-3); }
+.cat-health { --c: #ff5a6a; } .cat-food { --c: #ffb020; } .cat-tools { --c: #4aa8ff; } .cat-materials { --c: #b89cff; }
+
+.detail { border-left: 1px solid var(--mx-line); padding: var(--mx-pad); display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow: auto; }
+.preview-tile { display: grid; place-items: center; height: 120px; flex: none; border: 1px solid var(--mx-line);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent), var(--mx-sunken); --c: var(--mx-text-2); position: relative; }
+.preview-tile .mx-icon { width: 56px; height: 56px; color: var(--c); stroke-width: 1.4; }
+.preview-tile .qty { position: absolute; right: 8px; bottom: 6px; font-family: var(--mx-font-display); font-stretch: 75%; font-size: 22px; font-weight: 700; }
+.drop-row { display: grid; grid-template-columns: auto 1fr; gap: 6px; }
+.detail .push { margin-top: auto; display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--mx-line); }
+
+@media (max-width: 900px) {
+  .inv { grid-template-columns: 52px 1fr 230px; }
+  #filters > button span.label, #filters .mx-count { display: none; }
+  #filters > button { justify-content: center; padding: 0; }
+}
+@media (max-height: 520px) {
+  .preview-tile { height: 80px; }
+  .preview-tile .mx-icon { width: 40px; height: 40px; }
+}

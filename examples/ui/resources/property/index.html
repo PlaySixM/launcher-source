@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Property</title>
+  <link rel="stylesheet" href="kit/kit.css">
+  <link rel="stylesheet" href="property.css">
+  <script src="/_msix/msix-ui.js"></script>
+  <script src="kit/kit.js"></script>
+  <script src="kit/icons.js"></script>
+  <script src="common.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="mx-window">
+    <header class="mx-header">
+      <div class="mx-brand" data-icon="home"></div>
+      <div class="mx-heading"><h1 class="mx-title">Property</h1><span class="mx-subtitle" id="who">No character selected</span></div>
+      <div class="mx-header-end">
+        <span class="mx-chip warn" title="Synthetic listings from the demo's mock server">Mock data</span>
+        <span class="mx-chip" title="Cash and bank"><span data-icon="wallet"></span><span class="mx-money" id="wallet">—</span></span>
+        <button class="mx-btn ghost mx-close" id="close" title="Close (Esc)" aria-label="Close" data-icon="x"></button>
+      </div>
+    </header>
+    <main class="mx-body prop">
+      <aside class="listings">
+        <div class="filters">
+          <select class="mx-select sm" id="kind" aria-label="Kind">
+            <option value="">All kinds</option><option value="apartment">Apartments</option><option value="house">Houses</option>
+            <option value="garage">Garages</option><option value="business">Businesses</option>
+          </select>
+          <select class="mx-select sm" id="state" aria-label="Availability">
+            <option value="">Any status</option><option value="available">For sale or rent</option><option value="owned">Owned</option>
+            <option value="rented">Rented</option><option value="mine">Mine</option>
+          </select>
+        </div>
+        <div id="list" class="mx-list mx-scroll list" role="listbox" aria-label="Listings"></div>
+      </aside>
+      <section id="detail" class="detail mx-scroll"></section>
+    </main>
+    <footer class="mx-footer">
+      <div class="mx-status" id="status" role="status"></div>
+      <div id="hints"></div>
+    </footer>
+  </div>
+</body>
+</html>

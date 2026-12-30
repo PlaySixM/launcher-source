@@ -1,0 +1,39 @@
+name: Check
+# Runs on every pull request, without any secret and without the release key. Official releases are built elsewhere.
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  rules:
+    name: No secrets, game files or programs
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Look at what the change adds
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # The check of the main branch, so that a change cannot switch it off for itself.
+          git show "$BASE:.github/check-change.py" > "$RUNNER_TEMP/check-change.py"
+          python3 -I "$RUNNER_TEMP/check-change.py" "$BASE" "$HEAD"
+  pages:
+    name: The pages have no syntax errors
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: git ls-files -z '*.js' '*.mjs' | xargs -0 -n1 node --check

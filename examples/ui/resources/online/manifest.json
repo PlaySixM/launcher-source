@@ -1,0 +1,28 @@
+{
+  "id": "online",
+  "version": "1.0.0",
+  "title": "SixM Online",
+  "entry": "index.html",
+  "permissions": [
+    "app.call:online.profile",
+    "app.call:online.activities.list",
+    "app.call:online.activities.join",
+    "app.call:online.activities.leave",
+    "app.call:online.session",
+    "app.call:sixm.session.get",
+    "app.call:sixm.session.leave",
+    "app.call:online.sessions.get",
+    "app.call:online.sessions.public",
+    "app.call:online.sessions.solo",
+    "app.call:online.sessions.invite_only",
+    "app.call:online.sessions.invite",
+    "app.call:online.sessions.accept",
+    "app.call:online.home.get",
+    "app.call:online.home.move",
+    "app.call:online.home.spawn",
+    "app.call:online.home.route",
+    "app.events:sixm.session.changed",
+    "script.events:online.rank.changed",
+    "ui.focus"
+  ]
+}

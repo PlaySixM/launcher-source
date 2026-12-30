@@ -1,0 +1,55 @@
+/* SixM lobby chat: the SixM HUD's look (near-black violet, one pink edge, Segoe UI Semibold like the F8 menu). */
+/* Segoe UI with its capitals in the middle of the line: its metrics put them a little low in
+   every row and badge. Lines stay as high; without it the next name is used. */
+@font-face { font-family: "SixM Text"; font-weight: 400; src: local("Segoe UI"); ascent-override: 102.5%; descent-override: 30.5%; line-gap-override: 0%; }
+@font-face { font-family: "SixM Text"; font-weight: 600; src: local("Segoe UI Semibold"); ascent-override: 102.5%; descent-override: 30.5%; line-gap-override: 0%; }
+@font-face { font-family: "SixM Text"; font-weight: 700; src: local("Segoe UI Bold"); ascent-override: 102.5%; descent-override: 30.5%; line-gap-override: 0%; }
+:root { font-size: round(clamp(11px, 1.45vh, 22px), 1px); }
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+/* The box sits just above the game's minimap and grows upward; the bottom of the view stays clear over it. */
+body { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; box-sizing: border-box; padding: 0 0 222px 20px; }
+.ch { width: min(420px, calc(100vw - 40px)); box-sizing: border-box; display: flex; flex-direction: column; max-height: calc(100vh - 222px);
+  background: rgba(17, 7, 24, 0.86); border-left: 0.25rem solid #ff3d8b; color: #f7f0fa;
+  font-family: 'SixM Text', 'Segoe UI', sans-serif; font-weight: 600; }
+.ch-head { display: flex; align-items: center; gap: 0.55rem; padding: 0.45rem 0.75rem; font-size: 0.78rem; letter-spacing: 0.12em;
+  color: #bcabc6; border-bottom: 1px solid rgba(246, 226, 255, 0.08); }
+.ch-mark { padding: 0.05rem 0.4rem; letter-spacing: 0; color: #fff; background: #ff3d8b; }  /* 0.2.43: solid, no gradient */
+.ch-count { margin-left: auto; letter-spacing: 0.08em; }
+/* Messages stack up from the input: newest at the bottom; older ones scroll (PgUp / PgDn, the wheel). A fixed height
+   (0.2.41, about 10% taller than the old 6rem box, five lines) so the session's history scrolls instead of
+   growing over the screen. */
+.ch-body { position: relative; display: flex; flex-direction: column; }
+.ch-log { list-style: none; margin: 0; padding: 0.45rem 0.75rem 0; height: 8.2rem; box-sizing: border-box; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 0.05rem; font-size: 0.95rem; line-height: 1.3; overflow-wrap: anywhere;
+  scrollbar-width: thin; scrollbar-color: rgba(255, 61, 139, 0.5) transparent; }
+.ch-log li:first-child { margin-top: auto; }
+/* The space under the newest line, inside the scrolled area (a flex box's bottom padding is not scrolled into view). */
+.ch-log::after { content: ''; flex: none; height: 0.25rem; }
+/* Readable over bright scenes, as the game-drawn objective text (presenter_text.hpp readable()): a 2 px drop shadow and
+   a soft dark edge on every side. */
+.ch-log li { text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.9), -1px 0 0 rgba(0, 0, 0, 0.7), 1px 0 0 rgba(0, 0, 0, 0.7),
+  0 -1px 0 rgba(0, 0, 0, 0.7), 0 1px 0 rgba(0, 0, 0, 0.7); }
+/* Each line's descenders inside its own box (a scrolled box may clip ink below the last line's box). A long message
+   wraps at the box's width (measured by the page, breaking at spaces, a word longer than the box anywhere); its
+   continuation lines are indented under the sender's name. */
+.ch-log li { padding: 0 0 0.15rem 0.9rem; text-indent: -0.9rem; }
+.ch-log .tag { text-indent: 0; }
+.ch-log .earlier { opacity: 0.72; } /* said before you joined */
+/* Scrolled up: a small note over the bottom of the box; new lines wait below it. Click or PgDn to go down. */
+.ch-more { position: absolute; right: 0.75rem; bottom: 0.3rem; padding: 0.1rem 0.45rem; font: inherit; font-size: 0.7rem;
+  letter-spacing: 0.06em; color: #fff; background: #ff3d8b; border: 0; cursor: pointer; }
+.ch-more[hidden] { display: none; }
+.ch-log b { color: #ff9a3d; font-weight: 700; }
+.ch-log .notice { color: #ffd479; }
+.ch-log .reply { color: #bcabc6; }
+.ch-log .bad { color: #ff6b8a; }
+.tag { display: inline-block; text-shadow: none; padding: 0 0.3rem; margin-right: 0.25rem; font-size: 0.7rem; letter-spacing: 0.06em; color: #fff; background: #ff3d8b; vertical-align: 0.08em; }
+.tag.owner { background: #ff7a3c; }  /* the host: solid sunset orange */
+.ch-input { margin: 0 0.75rem; padding: 0.5rem 0.6rem; font: inherit; font-size: 0.95rem; color: #fff; background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(246, 226, 255, 0.14); border-bottom: 0.14rem solid #ff3d8b; outline: none; }
+.ch-input::placeholder { color: #8d7a98; }
+.ch-foot { display: flex; align-items: center; gap: 0.35rem; padding: 0.4rem 0.75rem 0.5rem; font-size: 0.7rem; color: #8d7a98; }
+.ch-foot kbd { font: inherit; color: #f7f0fa; padding: 0 0.3rem; border: 1px solid rgba(246, 226, 255, 0.2); }
+.ch-cmd { margin-left: auto; }
+/* 0.2.41.1: an empty box still reads as the chat. */
+.ch-log:empty::before { content: 'No messages yet. Say hi!'; margin-top: auto; color: #8f7f99; font-weight: 600; }

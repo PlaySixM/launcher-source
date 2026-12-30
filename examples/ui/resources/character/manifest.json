@@ -1,0 +1,9 @@
+{
+  "id": "character",
+  "version": "2.0.0",
+  "title": "Characters",
+  "entry": "index.html",
+  "permissions": ["script.call:characters.*", "script.call:outfits.*", "script.call:profiles.*", "script.call:jobs.*",
+                  "script.events:jobs.changed", "script.events:gameplay.character.*",
+                  "ui.focus", "app.call:demo.selftest"]
+}

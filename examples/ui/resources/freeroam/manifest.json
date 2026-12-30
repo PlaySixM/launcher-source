@@ -1,0 +1,26 @@
+{
+  "id": "freeroam",
+  "version": "1.0.0",
+  "title": "SixM Freeroam",
+  "entry": "index.html",
+  "permissions": [
+    "app.call:online.freeroam.spawn",
+    "app.call:online.freeroam.delete",
+    "app.call:online.freeroam.repair",
+    "app.call:online.freeroam.lock",
+    "app.call:online.freeroam.unlock",
+    "app.call:online.freeroam.getout",
+    "app.call:online.freeroam.heal",
+    "app.call:online.freeroam.god",
+    "app.call:online.freeroam.never_wanted",
+    "app.call:online.freeroam.infinite_ammo",
+    "app.call:online.freeroam.stamina",
+    "app.call:online.freeroam.clear_wanted",
+    "app.call:online.freeroam.weapons_basic",
+    "app.call:online.freeroam.weapons_gunslinger",
+    "app.call:online.freeroam.weapons_heavy",
+    "app.call:online.freeroam.weapons_stealth",
+    "app.call:online.freeroam.clear_identification",
+    "ui.focus"
+  ]
+}

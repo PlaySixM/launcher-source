@@ -1,0 +1,2 @@
+LarpCity v1.3.0 - Windows NVIDIA (FULL)
+Fixture for the SixM launcher self-test (B011). No Larp files.

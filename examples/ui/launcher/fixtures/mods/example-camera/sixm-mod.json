@@ -1,0 +1,3 @@
+{"schema":"sixm.mod.v1","id":"example.camera","name":"Example Camera (synthetic)","version":"1.0.0","author":"SixM tests",
+ "description":"A synthetic package for the launcher self-test. It contains no code.","category":"camera","licence":"MIT",
+ "source":"https://example.invalid/example-camera","hosts":[{"host":"larp","versions":["1.3.0"]}],"permissions":["camera"],"multiplayer":true}

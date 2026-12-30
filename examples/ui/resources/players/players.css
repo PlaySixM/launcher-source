@@ -1,0 +1,45 @@
+/* SixM player list: the SixM HUD's look (near-black violet, one pink edge, Segoe UI Semibold like the F8 menu and the
+   game-drawn HUD), square edges, compact rows. */
+/* Segoe UI with its capitals in the middle of the line: its metrics put them a little low in
+   every row and badge. Lines stay as high; without it the next name is used. */
+@font-face { font-family: "SixM Text"; font-weight: 400; src: local("Segoe UI"); ascent-override: 102.5%; descent-override: 30.5%; line-gap-override: 0%; }
+@font-face { font-family: "SixM Text"; font-weight: 600; src: local("Segoe UI Semibold"); ascent-override: 102.5%; descent-override: 30.5%; line-gap-override: 0%; }
+@font-face { font-family: "SixM Text"; font-weight: 700; src: local("Segoe UI Bold"); ascent-override: 102.5%; descent-override: 30.5%; line-gap-override: 0%; }
+:root { font-size: round(clamp(12px, 1.45vh, 24px), 1px); }  /* small text keeps 9-10 px at 720p */
+html, body { margin: 0; background: transparent; overflow: hidden; }
+/* Fades in quickly, stays, fades out by 4 s (the game closes the view at 4 s; each press reopens it). */
+@keyframes pl-show { 0% { opacity: 0; transform: translate(-50%, -0.4rem); } 5% { opacity: 1; transform: translate(-50%, 0); }
+  88% { opacity: 1; } 100% { opacity: 0; } }
+.pl { position: absolute; top: 9vh; left: 50%; transform: translate(-50%, 0); width: 22rem; max-height: 76vh; display: flex; flex-direction: column;
+  background: rgba(17, 7, 24, 0.86); border-left: 0.25rem solid #ff3d8b; color: #f7f0fa; font-family: 'SixM Text', 'Segoe UI', sans-serif; font-weight: 600;
+  animation: pl-show 4s ease-out forwards; }
+@media (prefers-reduced-motion: reduce) { .pl { animation: none; } }
+.pl-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.8rem; padding: 0.5rem 0.75rem 0.4rem; }
+.pl-server { font-family: Bahnschrift, 'Segoe UI', sans-serif; font-weight: 700; text-transform: uppercase; font-size: 1.05rem; letter-spacing: 0.06em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-count { font-size: 0.85rem; color: #bcabc6; font-variant-numeric: tabular-nums; }
+.pl-group { padding: 0.2rem 0.75rem; font-size: max(9px, 0.68rem); letter-spacing: 0.12em; color: #bcabc6; border-top: 1px solid rgba(246, 226, 255, 0.08);
+  border-bottom: 1px solid rgba(246, 226, 255, 0.08); }
+.pl-rows { list-style: none; margin: 0; padding: 0.15rem 0 0.3rem; overflow: hidden; }
+.pl-rows li { display: grid; grid-template-columns: 1fr 3.6rem 1.3rem 1.2rem; align-items: center; gap: 0.45rem; padding: 0.22rem 0.75rem;
+  font-size: 0.88rem; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.7); }
+.pl-rows li:nth-child(even) { background: rgba(246, 226, 255, 0.035); }
+.pl-rows li.me { background: rgba(255, 61, 139, 0.16); box-shadow: inset 0.2rem 0 0 #ff3d8b; }
+.pl-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Operator tags as the chat draws them: pink, the host's in the sunset. */
+.pl-role { font-size: max(9px, 0.62rem); letter-spacing: 0.06em; padding: 0 0.3rem; vertical-align: 0.08em; color: #fff; background: #ff3d8b; text-shadow: none; }
+.pl-role.owner { background: #ff7a3c; }  /* 0.2.43: solid, as the chat's host tag */
+.pl-name em { font-style: normal; font-size: max(9px, 0.62rem); letter-spacing: 0.08em; color: #ff9a3d; }
+.pl-ping { text-align: right; font-size: max(10px, 0.78rem); color: #bcabc6; font-variant-numeric: tabular-nums; }
+.pl-bars { display: flex; align-items: flex-end; gap: 0.1rem; height: 0.8rem; }
+.pl-bars i { display: block; width: 0.2rem; background: rgba(255, 255, 255, 0.2); }
+.pl-bars i:nth-child(1) { height: 25%; } .pl-bars i:nth-child(2) { height: 50%; } .pl-bars i:nth-child(3) { height: 75%; } .pl-bars i:nth-child(4) { height: 100%; }
+.pl-bars.b4 i.on, .pl-bars.b3 i.on { background: #5be38a; }
+.pl-bars.b2 i.on { background: #f2c230; }
+.pl-bars.b1 i.on { background: #e5484d; }
+.pl-voice { display: flex; justify-content: center; }
+.pl-mic { width: 0.95rem; height: 0.95rem; fill: none; stroke-width: 2.2; stroke-linecap: square; stroke-linejoin: miter; }
+.pl-mic.mic { stroke: rgba(247, 240, 250, 0.55); }
+.pl-mic.mic-talking { stroke: #5be38a; }
+.pl-mic.mic-off { stroke: rgba(247, 240, 250, 0.3); }
+.pl-mic .slash { stroke: #e5484d; }
+.pl-empty { margin: 0; padding: 0.5rem 0.75rem 0.7rem; font-size: 0.8rem; color: #bcabc6; }

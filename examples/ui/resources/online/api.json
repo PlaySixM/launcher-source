@@ -1,0 +1,20 @@
+{
+  "methods": {
+    "online.session": {"permission":"app.call:online.session","params":{"type":"null"}},
+    "online.profile": {"permission":"app.call:online.profile","params":{"type":"null"}},
+    "online.activities.list": {"permission":"app.call:online.activities.list","params":{"type":"null"}},
+    "online.activities.join": {"permission":"app.call:online.activities.join","params":{"type":"object","properties":{"instance_id":{"type":"string","minLength":1,"maxLength":64}},"required":["instance_id"],"additionalProperties":false}},
+    "online.activities.leave": {"permission":"app.call:online.activities.leave","params":{"type":"null"}},
+    "online.sessions.get": {"permission":"app.call:online.sessions.get","params":{"type":"null"}},
+    "online.sessions.public": {"permission":"app.call:online.sessions.public","params":{"type":"null"}},
+    "online.sessions.solo": {"permission":"app.call:online.sessions.solo","params":{"type":"null"}},
+    "online.sessions.invite_only": {"permission":"app.call:online.sessions.invite_only","params":{"type":"null"}},
+    "online.sessions.invite": {"permission":"app.call:online.sessions.invite","params":{"type":"object","properties":{"session":{"type":"string","minLength":1,"maxLength":64}},"required":["session"],"additionalProperties":false}},
+    "online.sessions.accept": {"permission":"app.call:online.sessions.accept","params":{"type":"object","properties":{"host":{"type":"string","minLength":1,"maxLength":64}},"required":["host"],"additionalProperties":false}},
+    "online.home.get": {"permission":"app.call:online.home.get","params":{"type":"null"}},
+    "online.home.move": {"permission":"app.call:online.home.move","params":{"type":"object","properties":{"home_id":{"type":"string","minLength":1,"maxLength":64}},"required":["home_id"],"additionalProperties":false}},
+    "online.home.spawn": {"permission":"app.call:online.home.spawn","params":{"type":"object","properties":{"enabled":{"type":"boolean"}},"required":["enabled"],"additionalProperties":false}},
+    "online.home.route": {"permission":"app.call:online.home.route","params":{"type":"null"}},
+    "sixm.session.leave": {"permission":"app.call:sixm.session.leave","params":{"type":"null"}}
+  }
+}

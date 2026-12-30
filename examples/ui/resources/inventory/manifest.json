@@ -1,0 +1,7 @@
+{
+  "id": "inventory",
+  "version": "1.0.0",
+  "title": "Player inventory",
+  "entry": "index.html",
+  "permissions": ["app.call:inventory.*", "app.events:inventory.changed", "app.call:demo.selftest"]
+}

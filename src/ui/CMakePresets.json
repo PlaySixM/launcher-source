@@ -1,0 +1,31 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "ui-x64",
+      "displayName": "msix_ui standalone, Windows x64 (MSVC, Debug + Release)",
+      "generator": "Ninja Multi-Config",
+      "binaryDir": "${sourceDir}/../../build/ui-x64",
+      "cacheVariables": {
+        "CMAKE_CONFIGURATION_TYPES": "Debug;Release",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      },
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "ui-debug", "configurePreset": "ui-x64", "configuration": "Debug" },
+    { "name": "ui-release", "configurePreset": "ui-x64", "configuration": "Release" }
+  ],
+  "testPresets": [
+    {
+      "name": "ui-debug", "configurePreset": "ui-x64", "configuration": "Debug",
+      "output": { "outputOnFailure": true }, "execution": { "timeout": 300 }
+    },
+    {
+      "name": "ui-release", "configurePreset": "ui-x64", "configuration": "Release",
+      "output": { "outputOnFailure": true }, "execution": { "timeout": 300 }
+    }
+  ]
+}

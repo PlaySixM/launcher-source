@@ -1,0 +1,10 @@
+{
+  "schema": "sixm.host_profiles.v1",
+  "note": "Launcher self-test fixture: SixM's release table with one more VODKA row (a release the launcher was not built with).",
+  "hosts": [
+    {"id": "larp", "versions": [{"version": "1.3.0", "status": "experimental"}, {"version": "1.3.1-amd", "status": "supported-unverified"}, {"version": "1.2.0", "status": "unsupported"}]},
+    {"id": "vodka", "versions": [
+      {"version": "0.7.3", "build_commit": "8ae22b02f19c", "status": "supported-unverified"},
+      {"version": "0.7.4", "build_commit": "0123456789ab", "status": "supported-unverified"}]}
+  ]
+}

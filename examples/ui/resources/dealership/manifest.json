@@ -1,0 +1,8 @@
+{
+  "id": "dealership",
+  "version": "1.0.0",
+  "title": "Vehicle dealership",
+  "entry": "index.html",
+  "permissions": ["app.call:dealership.*", "app.call:wallet.get", "app.events:wallet.changed",
+                  "app.events:dealership.stock", "app.call:demo.selftest"]
+}

@@ -1,0 +1,9 @@
+{
+  "id": "property",
+  "version": "1.0.0",
+  "title": "Property",
+  "entry": "index.html",
+  "permissions": ["script.call:property.*", "script.call:characters.find", "script.call:session.character", "script.events:gameplay.property.*",
+                  "script.events:gameplay.character.selected", "app.call:wallet.get", "app.events:wallet.changed",
+                  "ui.focus", "app.call:demo.selftest"]
+}

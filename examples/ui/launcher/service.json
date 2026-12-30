@@ -1,0 +1,16 @@
+{
+  "about": "Every service, name and folder that belongs to one SixM distribution, in one place. Empty means off: this launcher signs nobody in, asks no server list, looks for no updates, offers no saves and lists no server of its own. Fill in your own, never the addresses of the official SixM. Read by CMake (examples/ui/launcher/service.cmake); the fields are explained in BUILDING.md. product, folder, accounts, website and phone_market must be the same as in SixM's own service.json.",
+  "product": "SixM community build",
+  "folder": "SixM-community",
+  "accounts": "",
+  "website": "",
+  "accounts_staging": "",
+  "website_staging": "",
+  "chat": "",
+  "source_repository": "",
+  "update_feed": "",
+  "phone_market": "",
+  "port_pages": {"larpcity": "", "vodka_continued": "", "vodka_rdna": ""},
+  "official_server": null,
+  "starting_saves": []
+}

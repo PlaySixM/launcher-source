@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Bank</title>
+  <link rel="stylesheet" href="kit/kit.css">
+  <link rel="stylesheet" href="bank.css">
+  <script src="/_msix/msix-ui.js"></script>
+  <script src="kit/kit.js"></script>
+  <script src="kit/icons.js"></script>
+  <script src="common.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="mx-window">
+    <header class="mx-header">
+      <div class="mx-brand" data-icon="bank"></div>
+      <div class="mx-heading"><h1 class="mx-title">Harbor Savings</h1><span class="mx-subtitle">Personal account · 0042 7781</span></div>
+      <div class="mx-header-end">
+        <span class="mx-chip" title="Cash in hand"><span data-icon="cash"></span><span class="mx-money" id="cash-chip">$0</span></span>
+        <button class="mx-btn ghost mx-close" id="close" title="Close (Esc)" aria-label="Close" data-icon="x"></button>
+      </div>
+    </header>
+    <main class="mx-body bank">
+      <section class="side mx-scroll">
+        <div class="balance">
+          <span class="mx-overline">Account balance</span>
+          <div class="mx-money big" id="bank">$0</div>
+          <div class="balance-foot">
+            <span class="mx-hstack mx-muted"><span data-icon="wallet"></span>Cash in hand</span>
+            <span class="mx-money" id="cash">$0</span>
+          </div>
+        </div>
+
+        <div class="mx-seg block" id="modes" role="tablist" aria-label="Action">
+          <button type="button" role="tab" data-mode="cash" aria-selected="true" data-icon="cash">Cash machine</button>
+          <button type="button" role="tab" data-mode="transfer" aria-selected="false" data-icon="send">Transfer</button>
+        </div>
+
+        <div class="form" id="cash-form" role="tabpanel">
+          <div class="mx-field">
+            <label class="mx-label" for="amount">Amount</label>
+            <div class="mx-affix"><span class="mx-affix-pre">$</span><input class="mx-input" id="amount" type="number" min="1" step="1" placeholder="0" autocomplete="off"></div>
+          </div>
+          <div class="quick" id="quick"></div>
+          <div class="pair">
+            <button class="mx-btn primary" id="deposit" data-icon="arrow-in">Deposit</button>
+            <button class="mx-btn" id="withdraw" data-icon="arrow-out">Withdraw</button>
+          </div>
+          <p class="mx-small mx-faint">Withdrawals are limited to $10,000 per visit.</p>
+        </div>
+
+        <div class="form" id="transfer-form" role="tabpanel" hidden>
+          <div class="mx-field">
+            <label class="mx-label" for="payee">Send to</label>
+            <select class="mx-select" id="payee"></select>
+          </div>
+          <div class="mx-field">
+            <label class="mx-label" for="t-amount">Amount</label>
+            <div class="mx-affix"><span class="mx-affix-pre">$</span><input class="mx-input" id="t-amount" type="number" min="1" step="1" placeholder="0" autocomplete="off"></div>
+          </div>
+          <div class="mx-field">
+            <label class="mx-label" for="t-ref">Reference</label>
+            <input class="mx-input" id="t-ref" maxlength="60" placeholder="Optional" autocomplete="off">
+          </div>
+          <button class="mx-btn primary block" id="transfer" data-icon="send">Send transfer</button>
+        </div>
+
+        <div class="payees">
+          <span class="mx-overline">Saved payees</span>
+          <div class="mx-list" id="payee-list"></div>
+        </div>
+      </section>
+
+      <section class="activity">
+        <div class="mx-pane-head">
+          <span class="mx-overline">Recent activity <span class="mx-count" id="tx-count"></span></span>
+          <span class="flow mx-small"><span class="mx-good-text mx-money" id="flow-in">+$0</span><span class="mx-bad-text mx-money" id="flow-out">−$0</span></span>
+        </div>
+        <ul class="mx-list mx-scroll tx" id="tx"></ul>
+      </section>
+    </main>
+    <footer class="mx-footer">
+      <div class="mx-status" id="status" role="status"></div>
+      <div id="hints"></div>
+    </footer>
+  </div>
+</body>
+</html>

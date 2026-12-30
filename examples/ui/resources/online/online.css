@@ -1,0 +1,20 @@
+/* SixM Online menu: square, solid, condensed; original SixM styling, no game assets. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: transparent; font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif; color: #f2f2f2; }
+.om { position: absolute; left: 4%; top: 12%; width: 520px; background: rgba(8, 9, 11, 0.92); border-left: 6px solid #f5c542; }
+.om-head { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 18px 8px; }
+.om-title { font-size: 26px; font-weight: 700; letter-spacing: 2px; }
+.om-state { font-size: 14px; font-weight: 700; text-transform: uppercase; color: #f5c542; }
+.om-tabs { display: flex; border-top: 2px solid #222; border-bottom: 2px solid #222; }
+.om-tabs button { flex: 1; padding: 10px 0; background: none; border: 0; color: #9a9a9a; font: inherit; font-size: 15px; font-weight: 700; text-transform: uppercase; cursor: pointer; }
+.om-tabs button.on { color: #111; background: #f5c542; }
+.om-body { padding: 10px 0; min-height: 260px; }
+.om-row { display: flex; justify-content: space-between; padding: 9px 18px; font-size: 17px; }
+.om-row.sel { background: #f2f2f2; color: #111; }
+.om-row .v { font-weight: 700; }
+.om-row.dim { color: #777; }
+.om-bar { height: 10px; margin: 6px 18px 12px; background: #2b2b2b; }
+.om-bar > i { display: block; height: 100%; background: #4da3ff; }
+.om-note { padding: 8px 18px; font-size: 14px; color: #aaa; }
+.om-err { color: #ff6a6a; }
+.om-foot { padding: 8px 18px; font-size: 12px; color: #777; border-top: 2px solid #222; }

@@ -1,0 +1,7 @@
+{
+  "id": "my-panel",
+  "version": "0.1.0",
+  "title": "My panel",
+  "entry": "index.html",
+  "permissions": ["app.call:example.*", "app.events:example.changed", "ui.focus"]
+}

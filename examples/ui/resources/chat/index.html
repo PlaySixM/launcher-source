@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>SixM Lobby Chat</title>
+  <link rel="stylesheet" href="chat.css">
+  <script src="/_msix/msix-ui.js"></script>
+  <script src="chat-model.js"></script>
+  <script src="chat.js" defer></script>
+</head>
+<body>
+  <!-- Bottom left, above the game's minimap: the box sits at the top of this view, the bottom stays clear. -->
+  <main class="ch" aria-label="Lobby chat">
+    <header class="ch-head"><span class="ch-mark">SixM</span><span>LOBBY</span><span class="ch-count" id="count"></span></header>
+    <div class="ch-body">
+      <ol class="ch-log" id="log" aria-live="polite"></ol>
+      <button class="ch-more" id="more" type="button" tabindex="-1" hidden></button>
+    </div>
+    <input class="ch-input" id="input" maxlength="200" placeholder="Say something..." autocomplete="off" spellcheck="false">
+    <footer class="ch-foot"><kbd>Enter</kbd> send <kbd>Esc</kbd> close <kbd>PgUp</kbd><kbd>PgDn</kbd> scroll <span class="ch-cmd">/help commands</span></footer>
+  </main>
+</body>
+</html>

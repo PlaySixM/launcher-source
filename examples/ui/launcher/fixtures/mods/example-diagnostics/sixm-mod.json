@@ -1,0 +1,2 @@
+{"schema":"sixm.mod.v1","id":"example.diagnostics","name":"Example Diagnostics Settings (synthetic)","version":"0.1.0","author":"SixM tests",
+ "category":"diagnostics","licence":"MIT","hosts":[{"host":"larp","versions":["1.3.0"]}]}

@@ -1,0 +1,22 @@
+{
+  "name": "@msix/ui-sdk",
+  "version": "0.1.0",
+  "description": "MSix UI SDK: bridge between community UI pages and the MSix native host",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "main": "./msix-ui.mjs",
+  "types": "./msix-ui.d.mts",
+  "exports": {
+    ".": { "types": "./msix-ui.d.mts", "default": "./msix-ui.mjs" },
+    "./script": { "types": "./msix-ui.d.ts", "default": "./msix-ui.js" }
+  },
+  "files": ["msix-ui.js", "msix-ui.mjs", "msix-ui.d.ts", "msix-ui.d.mts", "kit/"],
+  "scripts": {
+    "test": "node --test tests/sdk.test.mjs",
+    "typecheck": "tsc -p tests/tsconfig.json"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2"
+  }
+}

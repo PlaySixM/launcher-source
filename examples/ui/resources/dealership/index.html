@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Dealership</title>
+  <link rel="stylesheet" href="kit/kit.css">
+  <link rel="stylesheet" href="dealership.css">
+  <script src="/_msix/msix-ui.js"></script>
+  <script src="kit/kit.js"></script>
+  <script src="kit/icons.js"></script>
+  <script src="common.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="mx-window">
+    <header class="mx-header">
+      <div class="mx-brand" data-icon="car"></div>
+      <div class="mx-heading"><h1 class="mx-title">Linden Motors</h1><span class="mx-subtitle">New vehicles · Linden Ave</span></div>
+      <div class="mx-header-end">
+        <span class="mx-chip" title="Cash in hand"><span data-icon="cash"></span><span class="mx-money" id="cash">$0</span></span>
+        <span class="mx-chip" title="Bank balance"><span data-icon="bank"></span><span class="mx-money" id="bank">$0</span></span>
+        <button class="mx-btn ghost mx-close" id="close" title="Close (Esc)" aria-label="Close" data-icon="x"></button>
+      </div>
+    </header>
+    <main class="mx-body deal">
+      <section class="list-pane">
+        <div class="mx-tabs" id="filters" role="tablist" aria-label="Class"></div>
+        <div class="mx-list mx-scroll cars" id="cars" role="listbox" aria-label="Vehicles"></div>
+      </section>
+      <section class="showroom" id="detail"></section>
+    </main>
+    <footer class="mx-footer">
+      <div class="mx-status" id="status" role="status"></div>
+      <div id="hints"></div>
+    </footer>
+  </div>
+</body>
+</html>

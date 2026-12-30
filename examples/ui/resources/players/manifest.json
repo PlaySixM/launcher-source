@@ -1,0 +1,7 @@
+{
+  "id": "players",
+  "version": "1.0.0",
+  "title": "SixM Player List",
+  "entry": "index.html",
+  "permissions": ["app.call:online.players.list"]
+}

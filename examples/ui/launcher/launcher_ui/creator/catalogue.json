@@ -1,0 +1,1 @@
+{"schema": "sixm.creator-catalogue.v1", "source": "SixM adapters/larp/creator_catalogue.inc (tools/creator/gen_creator_catalogue.py)", "views": {"full": [0, 60, 120, 180, 240, 300], "face": [0]}, "groups": [["all", "All"], ["online", "Online"], ["young", "Young"], ["adult", "Adult"], ["middle-aged", "Middle-aged"], ["older", "Older"], ["gang", "Gangs"]], "people": []}
